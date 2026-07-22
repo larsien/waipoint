@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Framework theme: the demo needs no AppCompat. -->
+    <style name="Theme.WaypointDemo" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

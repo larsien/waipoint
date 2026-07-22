@@ -1,0 +1,288 @@
+/**
+ * Waypoint overlay — framework-agnostic dev runtime.
+ * Hover 80ms: outline. Hover 500ms: bubble. Click bubble: copy `Name @ file:line`.
+ * Touch: long-press 500ms. Wheel/arrows over bubble: parent/child nav.
+ * Ctrl/Cmd+Shift+W: toggle. Esc: dismiss.
+ * Side-effect module; safe to import from every transformed file (runs once, browser only).
+ */
+
+interface WaypointOpts {
+  /** copy immediately on hover-commit while Alt is held (default off) */
+  altCopy?: boolean
+}
+
+const HOVER_OUTLINE_MS = 80
+const HOVER_COMMIT_MS = 500
+const COPIED_FADE_MS = 1400
+const TOUCH_MOVE_TOLERANCE = 10
+
+function init(): void {
+  const opts: WaypointOpts = (window as any).__WAYPOINT_OPTS__ ?? {}
+
+  let enabled = true
+  let target: Element | null = null // element under inspection
+  let childStack: Element[] = [] // for wheel-down back-navigation
+  let bubbleVisible = false
+  let outlineTimer = 0
+  let commitTimer = 0
+  let fadeTimer = 0
+  let touchStart: { x: number; y: number } | null = null
+
+  // --- shadow DOM UI ------------------------------------------------------
+  const host = document.createElement('div')
+  host.setAttribute('data-waypoint-host', '')
+  const shadow = host.attachShadow({ mode: 'open' })
+  shadow.innerHTML = `
+    <style>
+      :host { all: initial; }
+      .outline, .bubble { position: fixed; z-index: 2147483647; pointer-events: none; display: none; }
+      .outline {
+        border: 1.5px solid #6366f1; border-radius: 4px;
+        background: rgba(99, 102, 241, 0.08);
+        transition: all 60ms ease-out;
+      }
+      .bubble {
+        pointer-events: auto; cursor: pointer;
+        font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #e2e8f0; background: #1e293b;
+        border: 1px solid #334155; border-radius: 8px;
+        padding: 6px 10px; max-width: 480px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        transition: opacity 300ms ease;
+      }
+      .bubble.copied { color: #86efac; }
+      .bubble .hint { color: #64748b; margin-left: 8px; font-size: 10px; }
+    </style>
+    <div class="outline"></div>
+    <div class="bubble" role="button" tabindex="0"></div>
+  `
+  const outlineEl = shadow.querySelector('.outline') as HTMLElement
+  const bubbleEl = shadow.querySelector('.bubble') as HTMLElement
+  const mount = () => document.body.appendChild(host)
+  if (document.body) mount()
+  else document.addEventListener('DOMContentLoaded', mount)
+
+  // --- helpers ------------------------------------------------------------
+  // svelte dev mode attaches __svelte_meta.loc (0-based line) to every DOM node — no plugin needed
+  const svelteLoc = (el: Element): { file: string; line: number } | null => {
+    const loc = (el as any).__svelte_meta?.loc
+    return loc?.file ? { file: loc.file, line: (loc.line ?? 0) + 1 } : null
+  }
+
+  const findTarget = (start: Element | null): Element | null => {
+    for (let el = start; el && el !== document.documentElement; el = el.parentElement) {
+      if (el.hasAttribute?.('data-wp') || svelteLoc(el)) return el
+    }
+    return null
+  }
+
+  const refOf = (el: Element): string => {
+    const raw = el.getAttribute('data-wp')
+    if (raw) {
+      const at = raw.indexOf('@')
+      return at === -1 ? raw : `${raw.slice(0, at)} @ ${raw.slice(at + 1)}`
+    }
+    const loc = svelteLoc(el)
+    return loc ? `${el.tagName.toLowerCase()} @ ${loc.file}:${loc.line}` : ''
+  }
+
+  const positionOutline = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    outlineEl.style.display = 'block'
+    outlineEl.style.left = `${r.left - 2}px`
+    outlineEl.style.top = `${r.top - 2}px`
+    outlineEl.style.width = `${r.width + 4}px`
+    outlineEl.style.height = `${r.height + 4}px`
+  }
+
+  const showBubble = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    bubbleEl.textContent = refOf(el)
+    const hint = document.createElement('span')
+    hint.className = 'hint'
+    hint.textContent = 'click to copy'
+    bubbleEl.appendChild(hint)
+    bubbleEl.classList.remove('copied')
+    bubbleEl.style.opacity = '1'
+    bubbleEl.style.display = 'block'
+    const bh = 32
+    const top = r.top - bh - 6
+    bubbleEl.style.top = `${top < 4 ? r.bottom + 6 : top}px`
+    bubbleEl.style.left = `${Math.max(4, Math.min(r.left, window.innerWidth - 300))}px`
+    bubbleVisible = true
+  }
+
+  const hideAll = () => {
+    clearTimeout(outlineTimer)
+    clearTimeout(commitTimer)
+    clearTimeout(fadeTimer)
+    outlineEl.style.display = 'none'
+    bubbleEl.style.display = 'none'
+    bubbleVisible = false
+    target = null
+    childStack = []
+  }
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // http LAN fallback (real-device testing over non-secure context)
+      const ta = document.createElement('textarea')
+      ta.value = text
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      ta.remove()
+    }
+  }
+
+  const commitCopy = (el: Element) => {
+    void copy(refOf(el))
+    bubbleEl.textContent = `${refOf(el)}  ✓ Copied`
+    bubbleEl.classList.add('copied')
+    clearTimeout(fadeTimer)
+    fadeTimer = window.setTimeout(() => {
+      bubbleEl.style.opacity = '0'
+      fadeTimer = window.setTimeout(hideAll, 320)
+    }, COPIED_FADE_MS)
+  }
+
+  const inspect = (el: Element, altHeld: boolean) => {
+    if (el === target) return
+    clearTimeout(outlineTimer)
+    clearTimeout(commitTimer)
+    clearTimeout(fadeTimer)
+    bubbleEl.style.display = 'none'
+    bubbleVisible = false
+    target = el
+    childStack = []
+    outlineTimer = window.setTimeout(() => positionOutline(el), HOVER_OUTLINE_MS)
+    commitTimer = window.setTimeout(() => {
+      positionOutline(el)
+      showBubble(el)
+      if (opts.altCopy && altHeld) commitCopy(el)
+    }, HOVER_COMMIT_MS)
+  }
+
+  const retarget = (el: Element) => {
+    target = el
+    positionOutline(el)
+    showBubble(el)
+  }
+
+  const selectParent = () => {
+    const parent = target ? findTarget(target.parentElement) : null
+    if (target && parent) {
+      childStack.push(target)
+      retarget(parent)
+    }
+  }
+
+  const selectChild = () => {
+    const child = childStack.pop()
+    if (child) retarget(child)
+  }
+
+  const insideOverlay = (e: Event) => e.composedPath().includes(host)
+
+  // --- events (never intercept app events except while bubble is open) ----
+  window.addEventListener(
+    'pointerover',
+    (e) => {
+      if (!enabled || e.pointerType !== 'mouse') return
+      if (insideOverlay(e)) return
+      const el = findTarget(e.target as Element | null)
+      if (el) inspect(el, e.altKey)
+      else if (!bubbleVisible) hideAll()
+      else hideAll() // left the target after commit — cancel
+    },
+    { capture: true, passive: true },
+  )
+
+  // touch long-press
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!enabled || e.pointerType === 'mouse' || insideOverlay(e)) return
+      const el = findTarget(e.target as Element | null)
+      if (!el) return
+      touchStart = { x: e.clientX, y: e.clientY }
+      clearTimeout(commitTimer)
+      commitTimer = window.setTimeout(() => {
+        target = el
+        positionOutline(el)
+        showBubble(el)
+      }, HOVER_COMMIT_MS)
+    },
+    { capture: true, passive: true },
+  )
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!touchStart) return
+      if (
+        Math.abs(e.clientX - touchStart.x) > TOUCH_MOVE_TOLERANCE ||
+        Math.abs(e.clientY - touchStart.y) > TOUCH_MOVE_TOLERANCE
+      ) {
+        touchStart = null
+        clearTimeout(commitTimer)
+      }
+    },
+    { capture: true, passive: true },
+  )
+  window.addEventListener(
+    'pointerup',
+    (e) => {
+      if (e.pointerType === 'mouse') return
+      touchStart = null
+      if (!bubbleVisible) clearTimeout(commitTimer)
+    },
+    { capture: true, passive: true },
+  )
+
+  bubbleEl.addEventListener('click', () => {
+    if (target) commitCopy(target)
+  })
+
+  // wheel over the bubble: parent/child navigation (page wheel untouched)
+  bubbleEl.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault()
+      if (e.deltaY < 0) selectParent()
+      else selectChild()
+    },
+    { passive: false },
+  )
+
+  window.addEventListener('keydown', (e) => {
+    const mod = e.metaKey || e.ctrlKey
+    if (mod && e.shiftKey && (e.key === 'w' || e.key === 'W')) {
+      e.preventDefault()
+      enabled = !enabled
+      if (!enabled) hideAll()
+      return
+    }
+    if (!bubbleVisible) return
+    if (e.key === 'Escape') hideAll()
+    else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      selectParent()
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      selectChild()
+    }
+  })
+
+  // scrolling invalidates positions — cancel rather than chase
+  window.addEventListener('scroll', () => hideAll(), { capture: true, passive: true })
+}
+
+if (typeof window !== 'undefined' && !(window as any).__WAYPOINT__) {
+  ;(window as any).__WAYPOINT__ = true
+  init()
+}
+
+export {}

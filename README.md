@@ -1,0 +1,131 @@
+# Waypoint
+
+> **Your tokens are precious. Point, don't describe.**
+
+Point at a UI element in your running app. Get `Name @ file:line` on your
+clipboard. Paste it to your AI coding agent. Done — no screenshots, no DOM
+dumps, no "the button on the left below the header".
+
+```
+hover 500ms  →  ┌────────────────────────────────────────────┐
+                │ PricingCard @ src/components/PricingCard.tsx:6 │  ← click to copy
+                └────────────────────────────────────────────┘
+paste to AI  →  agent opens the exact file at the exact line. One tool call.
+```
+
+Other inspectors copy context. Waypoint replaces it with a reference.
+
+- **Zero code changes** — references are injected at build time (dev only)
+- **Debug/dev builds only** by default; release builds are untouched (opt-in `force` exists, paths are always project-relative)
+- **Made for vibe coders** — ships a Claude Code skill so your agent knows to open the reference directly instead of searching
+
+## Quick start
+
+```bash
+npx waypoint-ui init   # detects your project, installs, adds the Claude Code skill
+```
+
+Or manually:
+
+### Vite + React (or any JSX)
+
+```bash
+pnpm add -D waypoint-ui
+```
+
+```ts
+// vite.config.ts — waypoint() must come BEFORE react()
+import waypoint from 'waypoint-ui/vite'
+export default defineConfig({
+  plugins: [waypoint(), react()],
+})
+```
+
+### Next.js (webpack)
+
+```js
+// next.config.mjs
+import { withWaypoint } from 'waypoint-ui/next'
+export default withWaypoint(nextConfig)
+```
+
+Turbopack is not supported yet — dev with webpack.
+
+### Svelte + Vite
+
+Same as Vite above. No transform needed — Svelte dev mode already records
+source locations; the overlay picks them up automatically.
+
+### Flutter
+
+```bash
+flutter pub add waypoint_flutter
+```
+
+```dart
+runApp(WaypointOverlay(child: MyApp()));  // debug builds only; no-op in release
+```
+
+Long-press any widget for 500ms.
+
+### Android (Jetpack Compose)
+
+```kotlin
+// build.gradle.kts
+debugImplementation("io.github.waypoint-ui:waypoint-android:0.1.0")
+releaseImplementation("io.github.waypoint-ui:waypoint-android-noop:0.1.0")
+```
+
+```kotlin
+setContent { Waypoint { App() } }
+```
+
+## Usage
+
+| Input | Action |
+|---|---|
+| Hover 500ms (desktop) / long-press 500ms (touch) | bubble appears |
+| Click / tap the bubble | copies `Name @ file:line` |
+| Wheel or ↑/↓ over the bubble | select parent / child element |
+| Esc | dismiss |
+| Ctrl/Cmd+Shift+W | toggle waypoint on/off |
+
+The bubble never intercepts your app's own events — copying only happens on
+the bubble itself.
+
+## How it works
+
+| Platform | Mechanism |
+|---|---|
+| React / JSX | build-time babel transform adds `data-wp="Name@file:line"` to host elements (React 19 removed `_debugSource`; build-time injection is the only version-proof path) |
+| Svelte | reads `__svelte_meta.loc` that Svelte dev mode already attaches |
+| Flutter | `--track-widget-creation` (debug default) + `WidgetInspectorService` creation locations |
+| Compose | compiler `SourceInformation` (debug default) read via `ui-tooling-data` at long-press time |
+
+## Why references beat context
+
+Illustrative targeting cost per "change this element" request (pre-benchmark
+hypotheses — the benchmark in `benchmark/` measures real numbers with
+`claude -p`; we report UI-targeting savings only, not total coding tokens):
+
+| Method | Targeting input | Agent work before first edit |
+|---|---:|---|
+| Natural-language description | 20–100 tokens | several grep/read rounds, retries |
+| Screenshot + description | image + 20–100 tokens | visual inference, then search |
+| DOM / widget-tree dump | 200–2,000+ tokens | parse, then search |
+| **Waypoint reference** | **~10 tokens** | **one Read. done.** |
+
+## Roadmap
+
+Vue · vanilla DOM · Android XML Views · Turbopack · React Native · SwiftUI ·
+semantic aliases for test selectors (`waypoint="pricing.buy"`) · MCP server ·
+browser extension
+
+## Not in scope (v1)
+
+CSS editor, QA annotations, screenshot analysis, console/network capture,
+built-in AI chat, production remote debugging.
+
+## License
+
+MIT

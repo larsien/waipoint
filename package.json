@@ -1,0 +1,9 @@
+{
+  "name": "waypoint-monorepo",
+  "private": true,
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/web build",
+    "test": "pnpm -r --filter ./packages/web test"
+  },
+  "packageManager": "pnpm@10.33.0"
+}

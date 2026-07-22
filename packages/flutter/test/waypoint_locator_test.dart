@@ -1,0 +1,409 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:waypoint_flutter/src/waypoint_locator.dart';
+import 'package:waypoint_flutter/src/waypoint_ref.dart';
+import 'package:waypoint_flutter/waypoint_flutter.dart';
+
+Map<String, Object?> _node({
+  required String description,
+  required String file,
+  required int line,
+  String? name,
+}) {
+  return <String, Object?>{
+    'description': description,
+    'creationLocation': <String, Object?>{
+      'file': file,
+      'line': line,
+      'column': 12,
+      if (name != null) 'name': name,
+    },
+  };
+}
+
+void main() {
+  group('WaypointRef', () {
+    test('formats as `Name @ path:line`', () {
+      const WaypointRef ref = WaypointRef(
+        name: 'PricingCard',
+        path: 'src/pricing_card.dart',
+        line: 12,
+      );
+      expect(ref.toString(), 'PricingCard @ src/pricing_card.dart:12');
+    });
+  });
+
+  group('parseInspectorNode', () {
+    test('relativizes a file URI against lib/', () {
+      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+        description: 'PricingCard',
+        file: 'file:///Users/me/app/lib/src/pricing_card.dart',
+        line: 12,
+      ));
+      expect(ref, isNotNull);
+      expect(ref!.path, 'src/pricing_card.dart');
+      expect(ref.name, 'PricingCard');
+      expect(ref.line, 12);
+      // No absolute path may reach the clipboard.
+      expect(ref.toString(), isNot(contains('/Users/')));
+    });
+
+    test('uses the last lib/ when the path contains several', () {
+      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+        description: 'Button',
+        file: 'file:///home/lib/dev/app/lib/ui/button.dart',
+        line: 3,
+      ));
+      expect(ref!.path, 'ui/button.dart');
+    });
+
+    test('handles a percent-encoded path', () {
+      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+        description: 'Card',
+        file: 'file:///Users/me/My%20App/lib/card.dart',
+        line: 7,
+      ));
+      expect(ref!.path, 'card.dart');
+    });
+
+    test('falls back to the last two segments outside lib/', () {
+      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+        description: 'Harness',
+        file: 'file:///Users/me/app/test/widget/harness.dart',
+        line: 9,
+      ));
+      expect(ref!.path, 'widget/harness.dart');
+    });
+
+    test('strips the key suffix from a widget description', () {
+      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+        description: "PricingCard-[<'pro'>]",
+        file: 'file:///Users/me/app/lib/pricing_card.dart',
+        line: 4,
+      ));
+      expect(ref!.name, 'PricingCard');
+    });
+
+    test('prefers creationLocation.name over description', () {
+      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+        description: "PricingCard-[<'pro'>]",
+        name: 'PricingCard',
+        file: 'file:///Users/me/app/lib/pricing_card.dart',
+        line: 4,
+      ));
+      expect(ref!.name, 'PricingCard');
+    });
+
+    test('accepts a node under the libRoot anchor', () {
+      final WaypointRef? ref = WaypointLocator.parseInspectorNode(
+        _node(
+          description: 'PricingCard',
+          file: 'file:///Users/me/app/lib/src/pricing_card.dart',
+          line: 12,
+        ),
+        libRoot: '/Users/me/app/lib/',
+      );
+      expect(ref!.path, 'src/pricing_card.dart');
+    });
+
+    test('rejects a node outside the libRoot anchor', () {
+      expect(
+        WaypointLocator.parseInspectorNode(
+          _node(
+            description: 'Padding',
+            file: 'file:///sdk/flutter/packages/flutter/lib/src/widgets/basic.dart',
+            line: 99,
+          ),
+          libRoot: '/Users/me/app/lib/',
+        ),
+        isNull,
+      );
+    });
+
+    test('without an anchor, still rejects framework and pub-cache roots', () {
+      expect(
+        WaypointLocator.parseInspectorNode(_node(
+          description: 'Padding',
+          file: 'file:///sdk/flutter/packages/flutter/lib/src/widgets/basic.dart',
+          line: 99,
+        )),
+        isNull,
+      );
+      expect(
+        WaypointLocator.parseInspectorNode(_node(
+          description: 'Consumer',
+          file: 'file:///Users/me/.pub-cache/hosted/pub.dev/provider-6.1.2/lib/src/consumer.dart',
+          line: 10,
+        )),
+        isNull,
+      );
+    });
+
+    test('returns null when creationLocation is absent', () {
+      expect(
+        WaypointLocator.parseInspectorNode(<String, Object?>{
+          'description': 'Text',
+        }),
+        isNull,
+      );
+    });
+
+    test('returns null on a malformed creationLocation', () {
+      expect(
+        WaypointLocator.parseInspectorNode(<String, Object?>{
+          'description': 'Text',
+          'creationLocation': <String, Object?>{'file': 42, 'line': 'nope'},
+        }),
+        isNull,
+      );
+    });
+  });
+
+  group('WaypointLocator.locate', () {
+    testWidgets('resolves the local widget under the given point',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const _Harness());
+
+      final RenderObject root =
+          tester.renderObject(find.byType(_Harness));
+      final Offset target = tester.getCenter(find.byType(_Target));
+
+      final WaypointRef? ref = WaypointLocator.locate(target, root);
+
+      if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
+        // The test harness was compiled without --track-widget-creation.
+        expect(ref, isNull);
+        return;
+      }
+
+      expect(ref, isNotNull, reason: 'expected a creation location');
+      // This file lives in test/, not lib/, so the two-segment fallback applies.
+      expect(ref!.path, 'test/waypoint_locator_test.dart');
+      expect(ref.line, greaterThan(0));
+      // Resolution stops at the *deepest widget written in the developer's own
+      // code* — the Container inside _Target.build, not the _Target call site.
+      // That is the line that actually draws what the user pointed at.
+      expect(ref.name, 'Container');
+      expect(ref.toString(), 'Container @ test/waypoint_locator_test.dart:${ref.line}');
+    });
+
+    testWidgets('distinct widgets resolve to distinct lines',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const _TwoTargets());
+      if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
+        return;
+      }
+      final RenderObject root = tester.renderObject(find.byType(_TwoTargets));
+
+      final WaypointRef? top = WaypointLocator.locate(
+          tester.getCenter(find.byKey(const ValueKey<String>('top'))), root);
+      final WaypointRef? bottom = WaypointLocator.locate(
+          tester.getCenter(find.byKey(const ValueKey<String>('bottom'))), root);
+
+      expect(top, isNotNull);
+      expect(bottom, isNotNull);
+      expect(top!.line, isNot(bottom!.line),
+          reason: 'each widget must map to its own source line');
+    });
+
+    testWidgets('returns null for a point outside the subtree',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const _Harness());
+      final RenderObject root = tester.renderObject(find.byType(_Harness));
+      expect(WaypointLocator.locate(const Offset(-100, -100), root), isNull);
+    });
+  });
+
+  group('WaypointOverlay', () {
+    testWidgets('renders its child untouched', (WidgetTester tester) async {
+      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      expect(find.byType(_Target), findsOneWidget);
+    });
+
+    testWidgets('long-press shows a bubble, tap outside dismisses it',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+
+      final Offset target = tester.getCenter(find.byType(_Target));
+      final TestGesture gesture = await tester.startGesture(target);
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await gesture.up();
+      await tester.pump();
+
+      expect(find.textContaining('@'), findsOneWidget);
+
+      // Tap far from the bubble to dismiss.
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump();
+      expect(find.textContaining('@'), findsNothing);
+    });
+
+    testWidgets('a drag past the touch slop does not trigger the bubble',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+
+      final Offset target = tester.getCenter(find.byType(_Target));
+      final TestGesture gesture = await tester.startGesture(target);
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.moveBy(const Offset(0, kTouchSlop + 20));
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await gesture.up();
+      await tester.pump();
+
+      expect(find.textContaining('@'), findsNothing);
+    });
+
+    testWidgets('tapping the bubble copies the reference to the clipboard',
+        (WidgetTester tester) async {
+      final List<String> copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map<Object?, Object?>)['text']! as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null));
+
+      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+
+      final Offset target = tester.getCenter(find.byType(_Target));
+      final TestGesture gesture = await tester.startGesture(target);
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await gesture.up();
+      await tester.pump();
+
+      final Finder bubbleText = find.textContaining('@');
+      expect(bubbleText, findsOneWidget);
+      final String shown = tester.widget<Text>(bubbleText).data!;
+
+      await tester.tap(bubbleText);
+      await tester.pump();
+
+      expect(copied, <String>[shown]);
+      expect(shown, matches(RegExp(r'^\S+ @ \S+\.dart:\d+$')));
+      expect(find.text('✓ Copied'), findsOneWidget);
+      // The payload must never leak an absolute path.
+      expect(shown, isNot(contains('/Users/')));
+    });
+
+    testWidgets('bubble stays on screen when pressed at the corners',
+        (WidgetTester tester) async {
+      final Size screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      for (final Offset corner in <Offset>[
+        const Offset(1, 1),
+        Offset(screen.width - 1, 1),
+        const Offset(1, 400),
+        Offset(screen.width - 1, screen.height - 1),
+      ]) {
+        await tester.pumpWidget(const WaypointOverlay(child: _FullBleed()));
+        final TestGesture gesture = await tester.startGesture(corner);
+        await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+        await gesture.up();
+        await tester.pump();
+
+        final Finder bubble = find.textContaining('@');
+        expect(bubble, findsOneWidget, reason: 'no bubble at $corner');
+        final Rect box = tester.getRect(bubble);
+        expect(box.left, greaterThanOrEqualTo(0.0), reason: 'clipped at $corner');
+        expect(box.top, greaterThanOrEqualTo(0.0), reason: 'clipped at $corner');
+        expect(box.right, lessThanOrEqualTo(screen.width),
+            reason: 'clipped at $corner');
+        expect(box.bottom, lessThanOrEqualTo(screen.height),
+            reason: 'clipped at $corner');
+
+        await tester.tapAt(Offset(screen.width / 2, screen.height / 2));
+        await tester.pump();
+      }
+    });
+
+    testWidgets('does not steal the app\'s own taps',
+        (WidgetTester tester) async {
+      int taps = 0;
+      await tester.pumpWidget(
+        WaypointOverlay(child: _Harness(onTap: () => taps++)),
+      );
+      await tester.tap(find.byType(_Target));
+      await tester.pump();
+      expect(taps, 1);
+    });
+  });
+}
+
+class _Harness extends StatelessWidget {
+  const _Harness({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: _Target(onTap: onTap)),
+    );
+  }
+}
+
+/// Fills the whole viewport so a press at any corner still hits a widget.
+class _FullBleed extends StatelessWidget {
+  const _FullBleed();
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Container(color: const Color(0xFF101010)),
+    );
+  }
+}
+
+class _TwoTargets extends StatelessWidget {
+  const _TwoTargets();
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Container(
+            key: const ValueKey<String>('top'),
+            width: 100,
+            height: 50,
+            color: const Color(0xFFFF0000),
+          ),
+          Container(
+            key: const ValueKey<String>('bottom'),
+            width: 100,
+            height: 50,
+            color: const Color(0xFF00FF00),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Target extends StatelessWidget {
+  const _Target({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 120,
+        height: 60,
+        color: const Color(0xFF2196F3),
+      ),
+    );
+  }
+}
