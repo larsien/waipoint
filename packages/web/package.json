@@ -4,7 +4,14 @@
   "description": "Point at a UI element, copy `Name @ file:line`, paste to your AI agent. Your tokens are precious. Point, don't describe.",
   "license": "MIT",
   "type": "module",
-  "keywords": ["ai", "claude", "inspector", "vite-plugin", "devtool", "vibe-coding"],
+  "keywords": [
+    "ai",
+    "claude",
+    "inspector",
+    "vite-plugin",
+    "devtool",
+    "vibe-coding"
+  ],
   "bin": {
     "waypoint-ui": "./bin/cli.mjs"
   },
@@ -29,7 +36,11 @@
       "import": "./dist/overlay.js"
     }
   },
-  "files": ["dist", "bin", "skill"],
+  "files": [
+    "dist",
+    "bin",
+    "skill"
+  ],
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
