@@ -93,7 +93,17 @@ function init() {
   }
   log(`Waypoint init — detected: ${kind}\n`)
   if (kind === 'vite' || kind === 'next' || kind === 'web') {
-    run(`${pm()} add -D waypoint-ui`)
+    try {
+      run(`${pm()} add -D waypoint-ui`)
+    } catch {
+      warn(`install failed — run \`${pm()} add -D waypoint-ui\` manually`)
+      if (pm() === 'bun') {
+        log('  hint: bun blocks freshly published packages (minimum-release-age).')
+        log('  To allow waypoint-ui now, add to bunfig.toml:')
+        log('    [install]')
+        log('    minimumReleaseAgeExcludes = ["waypoint-ui"]')
+      }
+    }
     log(SNIPPETS[kind === 'web' ? 'vite' : kind])
   } else if (kind === 'flutter') {
     try {
