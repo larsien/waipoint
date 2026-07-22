@@ -85,13 +85,14 @@ setContent { Waypoint { App() } }
 | Input | Action |
 |---|---|
 | Hover 500ms (desktop) / long-press 500ms (touch) | bubble appears |
-| Click / tap the bubble | copies `Name @ file:line` |
-| Wheel or ↑/↓ over the bubble | select parent / child element |
+| **⌥C / Alt+C** while the bubble is shown | copies `Name @ file:line` |
+| Tap the bubble (touch) | copies |
+| Move the mouse | dismisses the bubble |
+| ↑/↓ while the bubble is shown | select parent / child element |
 | Esc | dismiss |
 | Ctrl/Cmd+Shift+W | toggle waypoint on/off |
 
-The bubble never intercepts your app's own events — copying only happens on
-the bubble itself.
+The overlay never intercepts your app's own pointer events.
 
 ## How it works
 

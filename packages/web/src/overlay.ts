@@ -23,10 +23,14 @@ function init(): void {
   let target: Element | null = null // element under inspection
   let childStack: Element[] = [] // for wheel-down back-navigation
   let bubbleVisible = false
+  let copied = false // ✓ Copied fade in progress — don't move-dismiss it
+  let commitPoint: { x: number; y: number } | null = null // pointer pos at bubble commit
   let outlineTimer = 0
   let commitTimer = 0
   let fadeTimer = 0
   let touchStart: { x: number; y: number } | null = null
+  let lastMouse: { x: number; y: number } | null = null
+  const isMac = /Mac|iP/.test(navigator.platform)
 
   // --- shadow DOM UI ------------------------------------------------------
   const host = document.createElement('div')
@@ -96,12 +100,12 @@ function init(): void {
     outlineEl.style.height = `${r.height + 4}px`
   }
 
-  const showBubble = (el: Element) => {
+  const showBubble = (el: Element, viaTouch = false) => {
     const r = el.getBoundingClientRect()
     bubbleEl.textContent = refOf(el)
     const hint = document.createElement('span')
     hint.className = 'hint'
-    hint.textContent = 'click to copy'
+    hint.textContent = viaTouch ? 'tap to copy' : isMac ? '⌥C to copy' : 'Alt+C to copy'
     bubbleEl.appendChild(hint)
     bubbleEl.classList.remove('copied')
     bubbleEl.style.opacity = '1'
@@ -120,6 +124,8 @@ function init(): void {
     outlineEl.style.display = 'none'
     bubbleEl.style.display = 'none'
     bubbleVisible = false
+    copied = false
+    commitPoint = null
     target = null
     childStack = []
   }
@@ -140,6 +146,7 @@ function init(): void {
 
   const commitCopy = (el: Element) => {
     void copy(refOf(el))
+    copied = true
     bubbleEl.textContent = `${refOf(el)}  ✓ Copied`
     bubbleEl.classList.add('copied')
     clearTimeout(fadeTimer)
@@ -162,6 +169,7 @@ function init(): void {
     commitTimer = window.setTimeout(() => {
       positionOutline(el)
       showBubble(el)
+      commitPoint = lastMouse ? { ...lastMouse } : null
       if (opts.altCopy && altHeld) commitCopy(el)
     }, HOVER_COMMIT_MS)
   }
@@ -193,10 +201,10 @@ function init(): void {
     (e) => {
       if (!enabled || e.pointerType !== 'mouse') return
       if (insideOverlay(e)) return
+      lastMouse = { x: e.clientX, y: e.clientY }
       const el = findTarget(e.target as Element | null)
       if (el) inspect(el, e.altKey)
-      else if (!bubbleVisible) hideAll()
-      else hideAll() // left the target after commit — cancel
+      else hideAll()
     },
     { capture: true, passive: true },
   )
@@ -213,7 +221,7 @@ function init(): void {
       commitTimer = window.setTimeout(() => {
         target = el
         positionOutline(el)
-        showBubble(el)
+        showBubble(el, true)
       }, HOVER_COMMIT_MS)
     },
     { capture: true, passive: true },
@@ -221,6 +229,19 @@ function init(): void {
   window.addEventListener(
     'pointermove',
     (e) => {
+      if (e.pointerType === 'mouse') {
+        lastMouse = { x: e.clientX, y: e.clientY }
+        // committed bubble: any real mouse movement dismisses it (copy is ⌥C/Alt+C)
+        if (bubbleVisible && !copied && commitPoint) {
+          if (
+            Math.abs(e.clientX - commitPoint.x) > TOUCH_MOVE_TOLERANCE ||
+            Math.abs(e.clientY - commitPoint.y) > TOUCH_MOVE_TOLERANCE
+          ) {
+            hideAll()
+          }
+        }
+        return
+      }
       if (!touchStart) return
       if (
         Math.abs(e.clientX - touchStart.x) > TOUCH_MOVE_TOLERANCE ||
@@ -266,6 +287,12 @@ function init(): void {
       return
     }
     if (!bubbleVisible) return
+    // e.code, not e.key — macOS Option+C types "ç"
+    if (e.altKey && e.code === 'KeyC') {
+      e.preventDefault()
+      if (target) commitCopy(target)
+      return
+    }
     if (e.key === 'Escape') hideAll()
     else if (e.key === 'ArrowUp') {
       e.preventDefault()
