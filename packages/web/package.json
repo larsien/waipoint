@@ -1,6 +1,6 @@
 {
   "name": "waypoint-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Point at a UI element, copy `Name @ file:line`, paste to your AI agent. Your tokens are precious. Point, don't describe.",
   "license": "MIT",
   "type": "module",

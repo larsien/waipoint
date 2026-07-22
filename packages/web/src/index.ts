@@ -48,7 +48,10 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
           {
             tag: 'script',
             attrs: { type: 'module' },
-            children: 'import "waypoint-ui/overlay"',
+            // /@id/ form so the browser can resolve it even when the HTML is
+            // SSR-generated and bypasses Vite's bare-import rewriting
+            // (TanStack Start, SvelteKit, etc.)
+            children: 'import "/@id/waypoint-ui/overlay"',
             injectTo: 'body' as const,
           },
         ]
