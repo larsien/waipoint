@@ -14,7 +14,8 @@ const String kWaypointNoLocationHint =
 const Duration _kCopiedLinger = Duration(milliseconds: 1400);
 const Duration _kFadeOut = Duration(milliseconds: 200);
 
-/// The tap-to-copy bubble anchored near the long-pressed point.
+/// The bubble anchored near the long-pressed point. Copies the reference to
+/// the clipboard as soon as it appears, shows "✓ Copied", then fades out.
 ///
 /// Deliberately built from `package:flutter/widgets.dart` only: [WaypointOverlay]
 /// usually sits *above* `MaterialApp`, where no `Material`, `Theme` or
@@ -47,6 +48,14 @@ class _WaypointBubbleState extends State<WaypointBubble> {
   Timer? _timer;
 
   @override
+  void initState() {
+    super.initState();
+    // Copy immediately on long-press — no extra tap needed. The bubble is the
+    // confirmation, lingers briefly, then fades on its own.
+    _copy();
+  }
+
+  @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
@@ -58,7 +67,9 @@ class _WaypointBubbleState extends State<WaypointBubble> {
       return;
     }
     Clipboard.setData(ClipboardData(text: reference.toString()));
-    setState(() => _copied = true);
+    // Plain field write: _copy runs from initState (before the first build),
+    // where setState is unnecessary.
+    _copied = true;
     _timer?.cancel();
     _timer = Timer(_kCopiedLinger, () {
       if (mounted) {
@@ -93,7 +104,9 @@ class _WaypointBubbleState extends State<WaypointBubble> {
             },
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: _copy,
+              // Already copied on long-press; tapping the bubble just keeps it
+              // from falling through to the dismiss barrier.
+              onTap: () {},
               child: _bubbleBody(),
             ),
           ),
@@ -141,7 +154,7 @@ class _WaypointBubbleState extends State<WaypointBubble> {
             if (resolved) ...<Widget>[
               const SizedBox(height: 4.0),
               Text(
-                _copied ? '✓ Copied' : 'tap to copy',
+                _copied ? '✓ Copied' : 'copying…',
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontSize: 10.0,

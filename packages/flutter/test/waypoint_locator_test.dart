@@ -255,7 +255,7 @@ void main() {
       expect(find.textContaining('@'), findsNothing);
     });
 
-    testWidgets('tapping the bubble copies the reference to the clipboard',
+    testWidgets('long-press copies the reference immediately, no tap needed',
         (WidgetTester tester) async {
       final List<String> copied = <String>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -282,9 +282,7 @@ void main() {
       expect(bubbleText, findsOneWidget);
       final String shown = tester.widget<Text>(bubbleText).data!;
 
-      await tester.tap(bubbleText);
-      await tester.pump();
-
+      // No tap: the copy happens the moment the bubble appears.
       expect(copied, <String>[shown]);
       expect(shown, matches(RegExp(r'^\S+ @ \S+\.dart:\d+$')));
       expect(find.text('✓ Copied'), findsOneWidget);

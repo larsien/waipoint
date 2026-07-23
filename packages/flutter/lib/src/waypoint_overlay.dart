@@ -15,9 +15,10 @@ import 'waypoint_ref.dart';
 /// void main() => runApp(const WaypointOverlay(child: MyApp()));
 /// ```
 ///
-/// Long-press a widget for 500ms and a bubble shows
-/// `PricingCard @ src/pricing_card.dart:12`. Tap the bubble to copy it, tap
-/// anywhere else to dismiss.
+/// Long-press a widget for 500ms: the reference
+/// (`PricingCard @ src/pricing_card.dart:12`) is copied to the clipboard
+/// immediately and a "✓ Copied" bubble confirms it, then fades out. Tap
+/// anywhere else to dismiss it early.
 ///
 /// In a release build this returns [child] untouched. Because [kDebugMode] is a
 /// compile-time constant, the guard below folds to an unconditional `return
