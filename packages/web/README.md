@@ -2,9 +2,10 @@
 
 > Your tokens are precious. Point, don't describe.
 
-Hover a UI element for 500ms in your dev build, click the bubble, and paste
+Hover a UI element for 500ms in your dev build, press **⌥C / Alt+C**, and paste
 `Name @ file:line` to your AI coding agent — it opens the exact source line in
-one tool call. No screenshots, no DOM dumps.
+one tool call. No screenshots, no DOM dumps. (Touch: long-press, then tap the
+bubble.)
 
 ```bash
 npx waypoint-ui init

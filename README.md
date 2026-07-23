@@ -7,9 +7,9 @@ clipboard. Paste it to your AI coding agent. Done — no screenshots, no DOM
 dumps, no "the button on the left below the header".
 
 ```
-hover 500ms  →  ┌────────────────────────────────────────────┐
-                │ PricingCard @ src/components/PricingCard.tsx:6 │  ← click to copy
-                └────────────────────────────────────────────┘
+hover 500ms  →  ┌────────────────────────────────────────────────┐
+                │ PricingCard @ src/components/PricingCard.tsx:6 │  ← ⌥C to copy
+                └────────────────────────────────────────────────┘
 paste to AI  →  agent opens the exact file at the exact line. One tool call.
 ```
 
@@ -58,22 +58,31 @@ source locations; the overlay picks them up automatically.
 
 ### Flutter
 
-```bash
-flutter pub add waypoint_flutter
+Not on pub.dev yet — use a path/git dependency:
+
+```yaml
+# pubspec.yaml
+dependencies:
+  waypoint_flutter:
+    path: ../waypoint/packages/flutter   # or a git dependency
 ```
 
 ```dart
 runApp(WaypointOverlay(child: MyApp()));  // debug builds only; no-op in release
 ```
 
-Long-press any widget for 500ms.
+Long-press any widget for 500ms — the reference is copied instantly and a
+"✓ Copied" bubble confirms it.
 
 ### Android (Jetpack Compose)
 
+Not on Maven Central yet — build from `packages/android` (includes a no-op
+artifact for release builds):
+
 ```kotlin
 // build.gradle.kts
-debugImplementation("io.github.waypoint-ui:waypoint-android:0.1.0")
-releaseImplementation("io.github.waypoint-ui:waypoint-android-noop:0.1.0")
+debugImplementation(project(":waypoint-android"))
+releaseImplementation(project(":waypoint-android-noop"))
 ```
 
 ```kotlin
@@ -82,17 +91,29 @@ setContent { Waypoint { App() } }
 
 ## Usage
 
+### Web (desktop)
+
 | Input | Action |
 |---|---|
-| Hover 500ms (desktop) / long-press 500ms (touch) | bubble appears |
+| Hover 500ms | bubble appears with the reference |
 | **⌥C / Alt+C** while the bubble is shown | copies `Name @ file:line` |
-| Tap the bubble (touch) | copies |
 | Move the mouse | dismisses the bubble |
 | ↑/↓ while the bubble is shown | select parent / child element |
 | Esc | dismiss |
 | Ctrl/Cmd+Shift+W | toggle waypoint on/off |
 
-The overlay never intercepts your app's own pointer events.
+### Web (touch)
+
+Long-press 500ms → bubble appears → tap the bubble to copy.
+
+### Flutter / Compose
+
+Long-press 500ms → copied immediately, "✓ Copied" bubble fades on its own.
+Tap anywhere else to dismiss early.
+
+The overlay observes pointer events without consuming them — your app's own
+taps, drags and long-presses keep working (a widget's own long-press action
+will fire alongside the copy; debug-only tradeoff).
 
 ## How it works
 
