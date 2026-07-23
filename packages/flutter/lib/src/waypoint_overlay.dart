@@ -71,12 +71,36 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
   Offset? _bubbleTarget;
   WaypointRef? _bubbleRef;
 
+  bool _enabled = true;
+  String? _notice;
+  Timer? _noticeTimer;
+
   bool get _bubbleVisible => _bubbleTarget != null;
 
   @override
   void dispose() {
     _pressTimer?.cancel();
+    _noticeTimer?.cancel();
     super.dispose();
+  }
+
+  /// Double-tapping the debug-banner corner (top-right) toggles Waypoint.
+  void _toggleEnabled() {
+    _cancelPress();
+    _noticeTimer?.cancel();
+    setState(() {
+      _enabled = !_enabled;
+      _notice = _enabled ? 'waypoint on' : 'waypoint off';
+      if (!_enabled) {
+        _bubbleTarget = null;
+        _bubbleRef = null;
+      }
+    });
+    _noticeTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) {
+        setState(() => _notice = null);
+      }
+    });
   }
 
   // A raw [Listener] is used rather than a [GestureDetector] on purpose: it
@@ -84,7 +108,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
   // own taps, drags and long-presses are never stolen or delayed.
 
   void _onPointerDown(PointerDownEvent event) {
-    if (_bubbleVisible || _pointer != null) {
+    if (!_enabled || _bubbleVisible || _pointer != null) {
       return;
     }
     // Ignore non-primary buttons so right-click / stylus barrel taps behave.
@@ -178,6 +202,48 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
               target: target,
               reference: _bubbleRef,
               onDismiss: _dismiss,
+            ),
+          // Invisible toggle region over the DEBUG banner corner. Double-tap
+          // only, so the app's own taps there still work (they just gain the
+          // usual double-tap disambiguation delay — debug-only tradeoff).
+          Positioned(
+            top: 0,
+            right: 0,
+            width: 64,
+            height: 64,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onDoubleTap: _toggleEnabled,
+            ),
+          ),
+          if (_notice != null)
+            IgnorePointer(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 56.0),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xF01B1B1F),
+                      borderRadius: BorderRadius.circular(6.0),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0, vertical: 4.0),
+                      child: Text(
+                        _notice!,
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(
+                          fontSize: 11.0,
+                          color: Color(0xFFF5F5F7),
+                          decoration: TextDecoration.none,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
         ],
       ),

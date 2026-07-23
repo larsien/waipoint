@@ -225,11 +225,22 @@ abstract final class WaypointLocator {
     return !_foreignRoot.hasMatch(path);
   }
 
-  /// Decodes a `file://` URI to a plain path, leaving plain paths alone.
+  /// Matches any URI scheme prefix, e.g. `file://`, `org-dartlang-app:///`.
+  static final RegExp _uriScheme = RegExp(r'^[a-zA-Z][\w+.\-]*:/*');
+
+  /// Decodes a URI to a plain rooted path, leaving plain paths alone.
   ///
-  /// `Uri.parse().path` also percent-decodes spaces and non-ASCII names.
-  static String _toPath(String fileUri) =>
-      fileUri.startsWith('file://') ? Uri.parse(fileUri).path : fileUri;
+  /// `file://` goes through [Uri.parse] so spaces and non-ASCII names are
+  /// percent-decoded. Flutter Web (DDC) reports schemes like
+  /// `org-dartlang-app:///lib/main.dart` — strip the scheme and keep the path
+  /// rooted so `/lib/` relativization still applies.
+  static String _toPath(String fileUri) {
+    if (fileUri.startsWith('file://')) {
+      return Uri.parse(fileUri).path;
+    }
+    final Match? scheme = _uriScheme.firstMatch(fileUri);
+    return scheme == null ? fileUri : '/${fileUri.substring(scheme.end)}';
+  }
 
   /// Turns `/Users/me/app/lib/src/pricing_card.dart` into
   /// `src/pricing_card.dart`.

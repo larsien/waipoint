@@ -179,14 +179,17 @@ void main() {
       }
 
       expect(ref, isNotNull, reason: 'expected a creation location');
-      // This file lives in test/, not lib/, so the two-segment fallback applies.
-      expect(ref!.path, 'test/waypoint_locator_test.dart');
+      // This file lives in test/, not lib/, so the two-segment fallback
+      // applies. On the VM the URI keeps the test/ directory; Flutter Web
+      // (org-dartlang-app scheme) flattens it to the bare filename.
+      expect(ref!.path, endsWith('waypoint_locator_test.dart'));
+      expect(ref.path, isNot(startsWith('/')));
       expect(ref.line, greaterThan(0));
       // Resolution stops at the *deepest widget written in the developer's own
       // code* — the Container inside _Target.build, not the _Target call site.
       // That is the line that actually draws what the user pointed at.
       expect(ref.name, 'Container');
-      expect(ref.toString(), 'Container @ test/waypoint_locator_test.dart:${ref.line}');
+      expect(ref.toString(), 'Container @ ${ref.path}:${ref.line}');
     });
 
     testWidgets('distinct widgets resolve to distinct lines',
@@ -329,6 +332,43 @@ void main() {
       await tester.tap(find.byType(_Target));
       await tester.pump();
       expect(taps, 1);
+    });
+
+    testWidgets('double-tapping the banner corner toggles waypoint',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
+        return;
+      }
+
+      final Size size =
+          tester.view.physicalSize / tester.view.devicePixelRatio;
+      final Offset corner = Offset(size.width - 10, 10);
+
+      Future<void> doubleTapCorner() async {
+        await tester.tapAt(corner);
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tapAt(corner);
+        // Let the "waypoint on/off" notice appear and expire.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      Future<void> longPressTarget() async {
+        final Offset target = tester.getCenter(find.byType(_Target));
+        final TestGesture gesture = await tester.startGesture(target);
+        await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+        await gesture.up();
+        await tester.pump();
+      }
+
+      await doubleTapCorner(); // off
+      await longPressTarget();
+      expect(find.textContaining('@'), findsNothing);
+
+      await doubleTapCorner(); // back on
+      await longPressTarget();
+      expect(find.textContaining('@'), findsOneWidget);
     });
   });
 }
