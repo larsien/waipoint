@@ -111,6 +111,9 @@ Long-press 500ms → bubble appears → tap the bubble to copy.
 Long-press 500ms → copied immediately, "✓ Copied" bubble fades on its own.
 Tap anywhere else to dismiss early.
 
+Flutter: double-tap the top-right corner (where the DEBUG banner sits) to
+toggle waypoint on/off. Works on mobile, desktop and Flutter Web.
+
 The overlay observes pointer events without consuming them — your app's own
 taps, drags and long-presses keep working (a widget's own long-press action
 will fire alongside the copy; debug-only tradeoff).
