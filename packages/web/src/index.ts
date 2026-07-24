@@ -1,5 +1,6 @@
 import { createUnplugin, type UnpluginFactory } from 'unplugin'
 import { transformCode } from './transform'
+import { transformVue } from './vue'
 
 export interface WaypointOptions {
   /** project root used to relativize paths (default: process.cwd()) */
@@ -25,10 +26,16 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
     name: 'waipoint',
     enforce: 'pre' as const,
     transformInclude(id: string) {
-      return /\.[jt]sx($|\?)/.test(id) && !id.includes('node_modules')
+      return /\.([jt]sx|vue)($|\?)/.test(id) && !id.includes('node_modules')
     },
     async transform(code: string, id: string) {
       if (!force && process.env.NODE_ENV === 'production') return null
+      if (/\.vue($|\?)/.test(id)) {
+        const vue = await transformVue(code, id, root)
+        // the overlay is injected via transformIndexHtml for Vue: appending an
+        // import here would land inside the SFC's template/style blocks
+        return vue ? { code: vue.code, map: vue.map } : null
+      }
       if (!warnedOrder && /\$RefreshReg\$|jsxDEV\(/.test(code)) {
         warnedOrder = true
         console.warn(

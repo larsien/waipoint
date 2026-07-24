@@ -41,12 +41,14 @@
     "./overlay": {
       "types": "./dist/overlay.d.ts",
       "import": "./dist/overlay.js"
-    }
+    },
+    "./turbopack-loader": "./turbopack-loader.cjs"
   },
   "files": [
     "dist",
     "bin",
-    "skill"
+    "skill",
+    "turbopack-loader.cjs"
   ],
   "scripts": {
     "build": "tsup",
@@ -62,6 +64,7 @@
     "@types/node": "^22.10.0",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
-    "vitest": "^3.0.0"
+    "vitest": "^3.0.0",
+    "vue": "^3.5.40"
   }
 }

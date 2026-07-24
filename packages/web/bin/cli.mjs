@@ -64,25 +64,46 @@ Wrap next.config.js:
 
   export default withWaypoint(nextConfig)
 
-Note: dev must use webpack — Turbopack is not supported yet.
+Works with both bundlers. Under Turbopack the overlay loads from
+instrumentation-client.ts, which this command writes for you.
 `,
   flutter: `
 Wrap your app root (lib/main.dart):
 
-  import 'package:waypoint_flutter/waypoint_flutter.dart';
+  import 'package:waipoint/waipoint.dart';
 
   runApp(WaypointOverlay(child: MyApp()));
 `,
   android: `
 Add to app/build.gradle.kts:
 
-  debugImplementation("io.github.waipoint:waypoint-android:0.1.0")
-  releaseImplementation("io.github.waipoint:waypoint-android-noop:0.1.0")
+  debugImplementation("io.github.larsien:waipoint-android:0.2.0")
+  releaseImplementation("io.github.larsien:waipoint-android-noop:0.2.0")
 
 Wrap your root composable:
 
   setContent { Waypoint { App() } }
 `,
+}
+
+const INSTRUMENTATION = [
+  'instrumentation-client.ts',
+  'instrumentation-client.js',
+  'src/instrumentation-client.ts',
+  'src/instrumentation-client.js',
+]
+
+// Turbopack has no entry hook, so the overlay needs a client-side file it can
+// hang off. Next runs instrumentation-client before hydration.
+function writeInstrumentation() {
+  if (INSTRUMENTATION.some(exists)) return ok('instrumentation-client file already present')
+  const dest = exists('src/app') || exists('src/pages') ? 'src/instrumentation-client.ts' : 'instrumentation-client.ts'
+  fs.mkdirSync(path.dirname(path.join(cwd, dest)), { recursive: true })
+  fs.writeFileSync(
+    path.join(cwd, dest),
+    "// added by waipoint — loads the dev overlay under Turbopack, no-op in production\nimport 'waipoint/overlay'\n",
+  )
+  ok(`wrote ${dest} (loads the overlay under Turbopack)`)
 }
 
 function init() {
@@ -104,12 +125,13 @@ function init() {
         log('    minimumReleaseAgeExcludes = ["waipoint"]')
       }
     }
+    if (kind === 'next') writeInstrumentation()
     log(SNIPPETS[kind === 'web' ? 'vite' : kind])
   } else if (kind === 'flutter') {
     try {
-      run('flutter pub add --dev waypoint_flutter')
+      run('flutter pub add --dev waipoint')
     } catch {
-      warn('`flutter pub add` failed — add waypoint_flutter to pubspec.yaml manually')
+      warn('`flutter pub add` failed — add waipoint to pubspec.yaml manually')
     }
     log(SNIPPETS.flutter)
   } else if (kind === 'android') {
@@ -135,6 +157,13 @@ function doctor() {
       read('next.config.js') || read('next.config.mjs') || read('next.config.ts')
     if (kind === 'next') {
       check(nextCfg.includes('withWaypoint'), 'withWaypoint in next config', 'next config not wrapped with withWaypoint')
+      // Turbopack (the default dev bundler since Next 16) has no client entry
+      // hook, so without this file the overlay only loads via a "use client" module
+      check(
+        INSTRUMENTATION.some(exists),
+        'instrumentation-client file present (Turbopack overlay)',
+        'no instrumentation-client.ts — under Turbopack the overlay only loads through a "use client" module; run: npx waipoint init',
+      )
     } else {
       check(viteCfg.includes('waypoint'), 'waypoint plugin in vite config', 'waypoint() missing from vite config')
       if (viteCfg.includes('waypoint') && viteCfg.includes('react')) {
@@ -145,7 +174,7 @@ function doctor() {
       }
     }
   } else if (kind === 'flutter') {
-    check(read('pubspec.yaml').includes('waypoint_flutter'), 'waypoint_flutter in pubspec', 'waypoint_flutter not in pubspec.yaml')
+    check(read('pubspec.yaml').includes('waipoint'), 'waipoint in pubspec', 'waipoint not in pubspec.yaml')
     check(read('lib/main.dart').includes('WaypointOverlay'), 'WaypointOverlay wraps app', 'WaypointOverlay not found in lib/main.dart')
   } else if (kind === 'android') {
     const gradle = read('app/build.gradle.kts') || read('app/build.gradle')
