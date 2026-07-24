@@ -1,8 +1,8 @@
 name: waipoint
 description: "Point at a widget, copy `Name @ file:line`, and paste the reference straight into your AI coding agent."
 version: 0.2.0
-repository: https://github.com/waypoint-ui/waypoint
-issue_tracker: https://github.com/waypoint-ui/waypoint/issues
+repository: https://github.com/larsien/waipoint
+issue_tracker: https://github.com/larsien/waipoint/issues
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

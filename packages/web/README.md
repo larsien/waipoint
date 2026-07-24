@@ -26,4 +26,4 @@ export default withWaypoint(nextConfig)
 Svelte + Vite works out of the box (no transform needed). Dev-server only by
 default; production builds are untouched.
 
-Full docs: https://github.com/waipoint/waypoint
+Full docs: https://github.com/larsien/waipoint

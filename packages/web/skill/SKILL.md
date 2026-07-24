@@ -43,8 +43,8 @@ Manual:
   `runApp(WaypointOverlay(child: MyApp()))`. Debug builds only; release builds
   return the child untouched.
 - **Android Compose**: in gradle:
-  `debugImplementation("dev.waipoint:waipoint-android:<ver>")` and
-  `releaseImplementation("dev.waipoint:waipoint-android-noop:<ver>")`,
+  `debugImplementation("io.github.larsien:waipoint-android:0.2.0")` and
+  `releaseImplementation("io.github.larsien:waipoint-android-noop:0.2.0")`,
   then wrap the root composable: `setContent { Waypoint { App() } }`.
 
 Waypoint is dev/debug-only by default. Never enable `force` in production

@@ -3,6 +3,13 @@
   "version": "0.2.0",
   "description": "Point at a UI element, copy `Name @ file:line`, paste to your AI agent. Your tokens are precious. Point, don't describe.",
   "license": "MIT",
+  "homepage": "https://github.com/larsien/waipoint",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/larsien/waipoint.git",
+    "directory": "packages/web"
+  },
+  "bugs": "https://github.com/larsien/waipoint/issues",
   "type": "module",
   "keywords": [
     "ai",

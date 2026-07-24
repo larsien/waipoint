@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 // Waypoint token benchmark — compares (a) natural-language targeting vs (b) waypoint reference.
-// Runs each task twice through `claude -p` headless against examples/vite-react,
-// then reports median input tokens + tool calls per condition.
+// Runs every task once per condition through `claude -p` headless against
+// examples/vite-react, then reports median input tokens + turns per condition.
 //
 // Usage:  node benchmark/run.mjs            (costs real API tokens; ~10 runs)
 //         node benchmark/run.mjs --dry      (print the prompts only)
 //
 // Honest-reporting rule: this measures UI-TARGETING cost only. Do not quote
 // results as total-coding-token savings.
+//
+// Absolute token counts also include whatever the measuring machine's own
+// Claude Code config loads (CLAUDE.md, plugins, skills). That overhead is
+// identical across both conditions, so the DELTA is the number to quote — the
+// absolute figures are only comparable within a single run.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -28,7 +33,19 @@ function runClaude(prompt) {
   execFileSync('git', ['checkout', '--', '.'], { cwd: appDir })
   const out = execFileSync(
     'claude',
-    ['-p', prompt, '--output-format', 'json', '--max-turns', '15'],
+    [
+      '-p',
+      prompt,
+      '--output-format',
+      'json',
+      '--max-turns',
+      '15',
+      // headless runs must be able to edit, or every task scores 0 changes
+      '--permission-mode',
+      'acceptEdits',
+      // no --mcp-config given, so this drops MCP tool schemas from the prompt
+      '--strict-mcp-config',
+    ],
     { cwd: appDir, encoding: 'utf8', timeout: 300_000 },
   )
   const res = JSON.parse(out)
@@ -70,11 +87,23 @@ for (const t of tasks) {
 if (!dry) {
   execFileSync('git', ['checkout', '--', '.'], { cwd: appDir })
   console.log('\n== medians ==')
+  const summary = {}
   for (const [cond, rs] of Object.entries(results)) {
+    summary[cond] = {
+      inputTokens: median(rs.map((r) => r.inputTokens)),
+      turns: median(rs.map((r) => r.turns)),
+      correct: rs.filter((r) => r.correct).length,
+      runs: rs.length,
+    }
+    const s = summary[cond]
     console.log(
-      `${cond.padEnd(9)} input-tokens=${median(rs.map((r) => r.inputTokens))} ` +
-        `turns=${median(rs.map((r) => r.turns))} ` +
-        `success=${rs.filter((r) => r.correct).length}/${rs.length}`,
+      `${cond.padEnd(9)} input-tokens=${s.inputTokens} turns=${s.turns} ` +
+        `success=${s.correct}/${s.runs}`,
     )
   }
+  fs.writeFileSync(
+    path.join(here, 'results.json'),
+    JSON.stringify({ summary, runs: results }, null, 2) + '\n',
+  )
+  console.log('\nwrote benchmark/results.json')
 }

@@ -26,8 +26,8 @@ builds, an API-identical no-op goes into release builds.
 
 ```kotlin
 dependencies {
-    debugImplementation("dev.waipoint:waipoint-android:0.1.0")
-    releaseImplementation("dev.waipoint:waipoint-android-noop:0.1.0")
+    debugImplementation("io.github.larsien:waipoint-android:0.2.0")
+    releaseImplementation("io.github.larsien:waipoint-android-noop:0.2.0")
 }
 ```
 

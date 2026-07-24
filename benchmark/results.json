@@ -1,0 +1,82 @@
+{
+  "summary": {
+    "waypoint": {
+      "inputTokens": 191363,
+      "turns": 3,
+      "correct": 5,
+      "runs": 5
+    },
+    "natural": {
+      "inputTokens": 321048,
+      "turns": 6,
+      "correct": 5,
+      "runs": 5
+    }
+  },
+  "runs": {
+    "waypoint": [
+      {
+        "inputTokens": 255723,
+        "turns": 4,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/components/PricingCard.tsx\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      },
+      {
+        "inputTokens": 191049,
+        "turns": 3,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/components/PricingCard.tsx\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      },
+      {
+        "inputTokens": 191202,
+        "turns": 3,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/components/Header.tsx\npackages/android/build.gradle.kts\npackages/android/gradle.properties\npackages/android/waipoint-android-noop/build.gradle.kts\npackages/android/waipoint-android/build.gradle.kts\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      },
+      {
+        "inputTokens": 191363,
+        "turns": 3,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/components/PricingCard.tsx\npackages/android/build.gradle.kts\npackages/android/gradle.properties\npackages/android/waipoint-android-noop/build.gradle.kts\npackages/android/waipoint-android/build.gradle.kts\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      },
+      {
+        "inputTokens": 191561,
+        "turns": 3,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/App.tsx\npackages/android/build.gradle.kts\npackages/android/gradle.properties\npackages/android/waipoint-android-noop/build.gradle.kts\npackages/android/waipoint-android/build.gradle.kts\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      }
+    ],
+    "natural": [
+      {
+        "inputTokens": 516379,
+        "turns": 8,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/App.tsx\nexamples/vite-react/src/components/PricingCard.tsx\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      },
+      {
+        "inputTokens": 319239,
+        "turns": 5,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/components/PricingCard.tsx\npackages/android/build.gradle.kts\npackages/android/gradle.properties\npackages/android/waipoint-android-noop/build.gradle.kts\npackages/android/waipoint-android/build.gradle.kts\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      },
+      {
+        "inputTokens": 321048,
+        "turns": 6,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/components/Header.tsx\npackages/android/build.gradle.kts\npackages/android/gradle.properties\npackages/android/waipoint-android-noop/build.gradle.kts\npackages/android/waipoint-android/build.gradle.kts\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      },
+      {
+        "inputTokens": 255926,
+        "turns": 5,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/components/PricingCard.tsx\npackages/android/build.gradle.kts\npackages/android/gradle.properties\npackages/android/waipoint-android-noop/build.gradle.kts\npackages/android/waipoint-android/build.gradle.kts\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      },
+      {
+        "inputTokens": 581953,
+        "turns": 9,
+        "changed": "benchmark/run.mjs\nexamples/vite-react/src/App.tsx\npackages/android/build.gradle.kts\npackages/android/gradle.properties\npackages/android/waipoint-android-noop/build.gradle.kts\npackages/android/waipoint-android/build.gradle.kts\npackages/flutter/pubspec.yaml\npackages/web/README.md\npackages/web/package.json",
+        "correct": true
+      }
+    ]
+  }
+}
