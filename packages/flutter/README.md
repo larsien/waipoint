@@ -1,8 +1,8 @@
-# waypoint_flutter
+# waipoint_flutter
 
 **Your tokens are precious. Point, don't describe.**
 
-Long-press any widget in your running app and copy a reference like:
+Point at any widget in your running app and copy a reference like:
 
 ```
 PricingCard @ src/pricing_card.dart:12
@@ -18,7 +18,7 @@ Other inspectors copy context. Waypoint replaces it with a reference.
 One line. Wrap your app:
 
 ```dart
-import 'package:waypoint_flutter/waypoint_flutter.dart';
+import 'package:waipoint_flutter/waipoint_flutter.dart';
 
 void main() => runApp(const WaypointOverlay(child: MyApp()));
 ```
@@ -27,13 +27,39 @@ That's the whole integration. No annotations, no build config, no codegen.
 
 ## Usage
 
-1. Run a **debug** build (`flutter run`).
-2. Long-press any widget for 500ms.
-3. A bubble appears with `Name @ path:line`.
-4. Tap the bubble to copy. Tap anywhere else to dismiss.
+Run a **debug** build (`flutter run`). The UX follows your input device, not
+the platform — the same build does the right thing whether you drive it with a
+mouse or a finger, including Flutter Web on a laptop vs. a phone.
 
-Waypoint uses a raw `Listener`, so it never enters the gesture arena: your
-app's taps, drags, scrolls and long-presses all keep working exactly as before.
+**Desktop / web (mouse + keyboard):**
+
+1. **Hover** a widget — it gets outlined (no copy, nothing resolved yet).
+2. Press **C** — the reference is resolved and copied, with a "✓ Copied" bubble.
+3. Press **C** again — cycle to the next widget stacked underneath the cursor
+   (a card, then its row, then the list…). Moving the mouse resets the cycle.
+4. **Cmd/Ctrl+Shift+W** toggles Waypoint on/off.
+
+`C` is ignored while a text field is focused (so you can still type), and
+`Cmd/Ctrl+C` always falls through to the platform's own copy.
+
+**Mobile (touch):**
+
+1. **Long-press** any widget for 500ms — the reference is copied immediately.
+2. A "✓ Copied" bubble confirms it, then fades. Tap elsewhere to dismiss early.
+3. **Double-tap the top-right corner** toggles Waypoint on/off.
+
+Nothing branches on `kIsWeb` or `Platform`. Hover events come only from a mouse
+or stylus and long-presses only from touch, so each device naturally lands on
+its own path. Waypoint observes input with a raw `Listener` and a passive
+`HardwareKeyboard` handler that never consumes keys, so it never enters the
+gesture arena and never steals a shortcut: your app's taps, drags, scrolls,
+long-presses and keys all keep working exactly as before.
+
+### Cost note
+
+Hovering only draws an outline from a cheap geometric hit-test — it does **not**
+touch the widget inspector. The (heavier) source resolution runs only when you
+actually press **C** or long-press, so idle mouse movement stays free.
 
 ### What the reference points at
 
@@ -109,10 +135,13 @@ Two upstream details worth recording, both verified against the Flutter source:
 
 ## Verification
 
-This package ships 20 tests (`flutter test`) covering path relativisation,
-local-project anchoring, malformed-payload handling, end-to-end resolution
-through a real widget tree, gesture non-interference, and the clipboard
-payload. Verified green on Flutter 3.22.2 and 3.29.3.
+This package ships 26 tests (`flutter test` and `flutter test --platform
+chrome`) covering path relativisation, local-project anchoring,
+malformed-payload handling, end-to-end resolution through a real widget tree,
+gesture non-interference, the clipboard payload, and the desktop path (hover
+outline without resolution, C to copy, C-again to cycle overlapping widgets,
+and ignoring C while a text field is focused). Verified green on Flutter 3.22.2,
+3.29.3 and 3.44.8.
 
 To verify manually on a device:
 
@@ -126,11 +155,18 @@ flutter test             # expect: All tests passed!
 cd ../../examples/flutter
 flutter create --platforms=ios,android,macos --project-name waypoint_example .
 flutter run
-#   - long-press a PricingCard  -> bubble shows `... @ main.dart:<line>`
-#   - tap the bubble            -> "✓ Copied", fades after 1.4s
+#   touch (device / simulator):
+#   - long-press a PricingCard  -> "✓ Copied", bubble shows `... @ main.dart:<line>`
 #   - tap outside               -> dismisses
+#   - double-tap top-right      -> "waypoint off" / "waypoint on"
 #   - tap "Tapped N times"      -> counter still increments (gestures intact)
 #   - scroll the list           -> no bubble (drag cancels the press)
+#   mouse (macOS / web):
+#   - hover a PricingCard       -> outlined, nothing copied
+#   - press C                   -> "✓ Copied" `... @ main.dart:<line>`
+#   - press C again             -> cycles to the row/list underneath
+#   - Cmd+Shift+W               -> toggles Waypoint
+#   - focus a text field, press C -> types "c", no copy
 #   - paste into your AI agent  -> it opens the file directly
 
 # 3. Release build is inert

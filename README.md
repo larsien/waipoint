@@ -65,7 +65,7 @@ Not on pub.dev yet — use a path/git dependency:
 ```yaml
 # pubspec.yaml
 dependencies:
-  waypoint_flutter:
+  waipoint_flutter:
     path: ../waypoint/packages/flutter   # or a git dependency
 ```
 
@@ -114,17 +114,23 @@ Cmd/Ctrl+C stays native.
 
 Long-press 500ms → bubble appears → tap the bubble to copy.
 
-### Flutter / Compose
+### Flutter
 
-Long-press 500ms → copied immediately, "✓ Copied" bubble fades on its own.
-Tap anywhere else to dismiss early.
+Input-driven, not platform-driven — one wrap adapts to how you interact:
 
-Flutter: double-tap the top-right corner (where the DEBUG banner sits) to
-toggle waypoint on/off. Works on mobile, desktop and Flutter Web.
+- **Mouse (desktop / Flutter Web on a computer)**: hover outlines the widget;
+  press **C** to copy, **C** again to cycle overlapping widgets. Cmd/Ctrl+Shift+W
+  toggles.
+- **Touch (mobile / Flutter Web on a phone)**: long-press 500ms copies
+  immediately; double-tap the top-right corner (DEBUG banner) to toggle.
 
-The overlay observes pointer events without consuming them — your app's own
-taps, drags and long-presses keep working (a widget's own long-press action
-will fire alongside the copy; debug-only tradeoff).
+Copying observes pointer/keyboard events without consuming them — your app's own
+gestures and shortcuts keep working (debug-only tradeoff).
+
+### Compose
+
+Long-press 500ms → copied immediately, "✓ Copied" bubble fades on its own;
+double-tap the top-right corner to toggle.
 
 ## How it works
 

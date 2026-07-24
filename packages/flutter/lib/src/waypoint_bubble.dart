@@ -27,6 +27,7 @@ class WaypointBubble extends StatefulWidget {
     required this.target,
     required this.reference,
     required this.onDismiss,
+    this.barrier = true,
   });
 
   /// Global coordinate of the long-press.
@@ -37,6 +38,13 @@ class WaypointBubble extends StatefulWidget {
 
   /// Called when the bubble should be removed.
   final VoidCallback onDismiss;
+
+  /// Whether a full-screen tap-to-dismiss barrier sits behind the bubble.
+  ///
+  /// True for the touch long-press flow (tap anywhere to dismiss). False for
+  /// the desktop C-key flow, where blocking the app under a barrier would be
+  /// intrusive — there the bubble just fades on its own.
+  final bool barrier;
 
   @override
   State<WaypointBubble> createState() => _WaypointBubbleState();
@@ -87,11 +95,12 @@ class _WaypointBubbleState extends State<WaypointBubble> {
         // Tapping anywhere outside the bubble closes it. The barrier only
         // exists while the bubble is up, so the app keeps all of its gestures
         // the rest of the time.
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onDismiss,
-          child: const SizedBox.expand(),
-        ),
+        if (widget.barrier)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onDismiss,
+            child: const SizedBox.expand(),
+          ),
         CustomSingleChildLayout(
           delegate: _BubbleLayoutDelegate(widget.target),
           child: AnimatedOpacity(

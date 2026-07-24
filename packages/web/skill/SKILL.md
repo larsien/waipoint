@@ -39,7 +39,7 @@ Manual:
   Turbopack.
 - **Svelte + Vite**: same as Vite; no extra config — Svelte dev mode already
   attaches source locations.
-- **Flutter**: `flutter pub add waypoint_flutter`, then wrap the app root:
+- **Flutter**: `flutter pub add waipoint_flutter`, then wrap the app root:
   `runApp(WaypointOverlay(child: MyApp()))`. Debug builds only; release builds
   return the child untouched.
 - **Android Compose**: in gradle:

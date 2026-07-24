@@ -4,6 +4,21 @@ import 'package:flutter/widgets.dart';
 
 import 'waypoint_ref.dart';
 
+/// A resolved reference plus the global bounds of the widget it points at.
+///
+/// The bounds drive the desktop hover/cycle outline; they are null when the
+/// resolved element has no attached render object.
+class WaypointHit {
+  /// Creates a hit pairing [ref] with the on-screen [bounds] it resolves to.
+  const WaypointHit(this.ref, this.bounds);
+
+  /// The source reference of the widget.
+  final WaypointRef ref;
+
+  /// Global (screen) bounds of the widget, or null when unavailable.
+  final Rect? bounds;
+}
+
 /// Resolves a screen coordinate to the source location of the widget under it.
 ///
 /// This leans on `--track-widget-creation`, which the Flutter tool enables by
@@ -110,28 +125,72 @@ abstract final class WaypointLocator {
     RenderObject root, {
     String? libRoot,
   }) {
+    final List<WaypointHit> hits =
+        locateAll(globalPosition, root, libRoot: libRoot);
+    return hits.isEmpty ? null : hits.first.ref;
+  }
+
+  /// Returns every distinct local-project widget under [globalPosition], most
+  /// specific first, each paired with its on-screen bounds.
+  ///
+  /// This is the same resolution [locate] performs, but it keeps going past
+  /// the first hit so the desktop C-key path can cycle through overlapping
+  /// widgets. Duplicates (several render objects resolving to the same source
+  /// reference) are collapsed, preserving first-seen order.
+  ///
+  /// This is the expensive path — it drives the inspector serialisation — so
+  /// call it only on demand (a long-press or a C press), never on hover.
+  static List<WaypointHit> locateAll(
+    Offset globalPosition,
+    RenderObject root, {
+    String? libRoot,
+  }) {
     try {
       final WidgetInspectorService service = WidgetInspectorService.instance;
       if (!service.isWidgetCreationTracked()) {
         // Release/profile build, or debug without --track-widget-creation.
-        return null;
+        return const <WaypointHit>[];
       }
 
       final DiagnosticsSerializationDelegate delegate = _delegate(service);
+      final List<WaypointHit> out = <WaypointHit>[];
 
       for (final RenderObject hit in _hitTest(globalPosition, root)) {
         final Element? element = (hit.debugCreator as DebugCreator?)?.element;
         if (element == null) {
           continue;
         }
-        final WaypointRef? ref = _nearestLocalRef(element, delegate, libRoot);
-        if (ref != null) {
-          return ref;
+        final WaypointHit? resolved =
+            _nearestLocalHit(element, delegate, libRoot);
+        if (resolved != null &&
+            !out.any((WaypointHit h) => h.ref == resolved.ref)) {
+          out.add(resolved);
         }
+      }
+      return out;
+    } catch (_) {
+      // Never let a debug-only convenience take the app down.
+      return const <WaypointHit>[];
+    }
+  }
+
+  /// Global bounds of the top-most render object under [globalPosition], or
+  /// null when nothing is there.
+  ///
+  /// Purely geometric — it does **not** touch the widget inspector — so it is
+  /// cheap enough to run on every mouse-hover frame to draw the outline. The
+  /// source reference is resolved separately (and lazily) when C is pressed.
+  static Rect? boundsAt(Offset globalPosition, RenderObject root) {
+    try {
+      for (final RenderObject hit in _hitTest(globalPosition, root)) {
+        if (!hit.attached) {
+          continue;
+        }
+        return MatrixUtils.transformRect(
+            hit.getTransformTo(null), hit.paintBounds);
       }
       return null;
     } catch (_) {
-      // Never let a debug-only convenience take the app down.
       return null;
     }
   }
@@ -157,8 +216,8 @@ abstract final class WaypointLocator {
   }
 
   /// Walks up from [element] to the nearest widget created by the local
-  /// project and returns its reference.
-  static WaypointRef? _nearestLocalRef(
+  /// project and returns its reference paired with its on-screen bounds.
+  static WaypointHit? _nearestLocalHit(
     Element element,
     DiagnosticsSerializationDelegate delegate,
     String? libRoot,
@@ -173,10 +232,20 @@ abstract final class WaypointLocator {
         libRoot,
       );
       if (ref != null) {
-        return ref;
+        return WaypointHit(ref, _globalBoundsOf(candidate));
       }
     }
     return null;
+  }
+
+  /// Global bounds of [element]'s render object, or null when it has none.
+  static Rect? _globalBoundsOf(Element element) {
+    final RenderObject? object = element.findRenderObject();
+    if (object == null || !object.attached) {
+      return null;
+    }
+    return MatrixUtils.transformRect(
+        object.getTransformTo(null), object.paintBounds);
   }
 
   /// Parses a serialised inspector node into a [WaypointRef], or null when the

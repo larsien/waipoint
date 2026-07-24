@@ -2,9 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:waypoint_flutter/src/waypoint_locator.dart';
-import 'package:waypoint_flutter/src/waypoint_ref.dart';
-import 'package:waypoint_flutter/waypoint_flutter.dart';
+import 'package:waipoint_flutter/src/waypoint_bubble.dart';
+import 'package:waipoint_flutter/src/waypoint_locator.dart';
+import 'package:waipoint_flutter/src/waypoint_ref.dart';
+import 'package:waipoint_flutter/waipoint_flutter.dart';
 
 Map<String, Object?> _node({
   required String description,
@@ -371,6 +372,131 @@ void main() {
       expect(find.textContaining('@'), findsOneWidget);
     });
   });
+
+  group('WaypointOverlay desktop (mouse + keyboard)', () {
+    // The indigo hover/cycle outline.
+    final Finder outline = find.byWidgetPredicate((Widget w) =>
+        w is DecoratedBox &&
+        w.decoration is BoxDecoration &&
+        (w.decoration as BoxDecoration).border?.top.color ==
+            const Color(0xFF6366F1));
+
+    List<String> _mockClipboard(WidgetTester tester) {
+      final List<String> copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add(
+                (call.arguments as Map<Object?, Object?>)['text']! as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null));
+      return copied;
+    }
+
+    Future<void> _hover(WidgetTester tester, Offset at) async {
+      final TestGesture gesture =
+          await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+      await gesture.moveTo(at);
+      await tester.pump();
+    }
+
+    testWidgets('hover outlines the widget without copying anything',
+        (WidgetTester tester) async {
+      final List<String> copied = _mockClipboard(tester);
+      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+
+      expect(outline, findsNothing);
+      await _hover(tester, tester.getCenter(find.byType(_Target)));
+
+      // Outline appears; nothing is resolved or copied on hover.
+      expect(outline, findsOneWidget);
+      expect(find.textContaining('@'), findsNothing);
+      expect(copied, isEmpty);
+    });
+
+    testWidgets('C resolves and copies the hovered widget',
+        (WidgetTester tester) async {
+      final List<String> copied = _mockClipboard(tester);
+      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
+        return;
+      }
+
+      await _hover(tester, tester.getCenter(find.byType(_Target)));
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.pump();
+
+      expect(copied, hasLength(1));
+      expect(copied.single, matches(RegExp(r'^\S+ @ \S+\.dart:\d+$')));
+      expect(find.text('✓ Copied'), findsOneWidget);
+      // Desktop copy shows no full-screen dismiss barrier over the app.
+      expect(
+        tester.widget<WaypointBubble>(find.byType(WaypointBubble)).barrier,
+        isFalse,
+      );
+    });
+
+    testWidgets('pressing C again cycles to the widget stacked underneath',
+        (WidgetTester tester) async {
+      final List<String> copied = _mockClipboard(tester);
+      await tester.pumpWidget(const WaypointOverlay(child: _Stacked()));
+      if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
+        return;
+      }
+
+      final Size size = tester.view.physicalSize / tester.view.devicePixelRatio;
+      await _hover(tester, Offset(size.width / 2, size.height / 2));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.pump();
+
+      expect(copied, hasLength(2));
+      // Cycling lands on a different overlapping widget (a different line).
+      expect(copied[0], isNot(copied[1]));
+    });
+
+    testWidgets('a bare C is ignored while a text field has focus',
+        (WidgetTester tester) async {
+      final List<String> copied = _mockClipboard(tester);
+      final FocusNode node = FocusNode();
+      addTearDown(node.dispose);
+      final TextEditingController controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(WaypointOverlay(
+        child: _EditableHarness(focusNode: node, controller: controller),
+      ));
+      if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
+        return;
+      }
+
+      await _hover(tester, tester.getCenter(find.byType(EditableText)));
+
+      // Focused: C types into the field, so Waypoint must not hijack it.
+      node.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.pump();
+      expect(copied, isEmpty, reason: 'C must not copy while editing');
+
+      // Unfocused: the same C now resolves and copies (proves the guard is
+      // what suppressed it, not a broken hover).
+      node.unfocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.pump();
+      expect(copied, hasLength(1));
+    });
+  });
 }
 
 class _Harness extends StatelessWidget {
@@ -441,6 +567,52 @@ class _Target extends StatelessWidget {
         width: 120,
         height: 60,
         color: const Color(0xFF2196F3),
+      ),
+    );
+  }
+}
+
+/// Two full-bleed widgets on distinct source lines, overlapping everywhere —
+/// so a single hover point stacks two cycle candidates.
+class _Stacked extends StatelessWidget {
+  const _Stacked();
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(child: Container(color: const Color(0xFFFF0000))),
+          Positioned.fill(child: Container(color: const Color(0x8000FF00))),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditableHarness extends StatelessWidget {
+  const _EditableHarness({required this.focusNode, required this.controller});
+
+  final FocusNode focusNode;
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(
+        child: SizedBox(
+          width: 200,
+          height: 40,
+          child: EditableText(
+            controller: controller,
+            focusNode: focusNode,
+            style: const TextStyle(color: Color(0xFF000000)),
+            cursorColor: const Color(0xFF000000),
+            backgroundCursorColor: const Color(0xFF888888),
+          ),
+        ),
       ),
     );
   }

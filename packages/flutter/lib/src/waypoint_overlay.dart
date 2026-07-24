@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'waypoint_bubble.dart';
@@ -15,10 +16,18 @@ import 'waypoint_ref.dart';
 /// void main() => runApp(const WaypointOverlay(child: MyApp()));
 /// ```
 ///
-/// Long-press a widget for 500ms: the reference
-/// (`PricingCard @ src/pricing_card.dart:12`) is copied to the clipboard
-/// immediately and a "✓ Copied" bubble confirms it, then fades out. Tap
-/// anywhere else to dismiss it early.
+/// The UX splits by input device, not by platform:
+///
+/// * **Mouse / trackpad** (desktop, or Flutter Web on a laptop): hovering
+///   outlines the widget under the cursor; pressing **C** resolves and copies
+///   it, and pressing C again cycles through the widgets stacked underneath.
+/// * **Touch** (phones, tablets): long-press a widget for 500ms and its
+///   reference is copied immediately, with a "✓ Copied" bubble.
+///
+/// Nothing branches on `kIsWeb` or `Platform`: mouse hover events and touch
+/// long-presses are distinct pointer streams, so each device naturally gets
+/// its own path. The reference looks like
+/// `PricingCard @ src/pricing_card.dart:12`.
 ///
 /// In a release build this returns [child] untouched. Because [kDebugMode] is a
 /// compile-time constant, the guard below folds to an unconditional `return
@@ -70,6 +79,16 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
 
   Offset? _bubbleTarget;
   WaypointRef? _bubbleRef;
+  // A fresh key per copy restarts the bubble's copy/fade state machine — even
+  // when two C presses land at the same cursor position.
+  int _bubbleSeq = 0;
+  bool _bubbleBarrier = true;
+
+  // Desktop mouse path: the outlined rect follows the cursor; C resolves.
+  Offset? _hoverPosition;
+  Rect? _outline;
+  List<WaypointHit> _candidates = const <WaypointHit>[];
+  int _cycleIdx = 0;
 
   bool _enabled = true;
   String? _notice;
@@ -78,7 +97,16 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
   bool get _bubbleVisible => _bubbleTarget != null;
 
   @override
+  void initState() {
+    super.initState();
+    // A global handler observes physical keys without stealing them: it always
+    // returns false, so the app's own shortcuts and text input still fire.
+    HardwareKeyboard.instance.addHandler(_onKey);
+  }
+
+  @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _pressTimer?.cancel();
     _noticeTimer?.cancel();
     super.dispose();
@@ -94,6 +122,9 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
       if (!_enabled) {
         _bubbleTarget = null;
         _bubbleRef = null;
+        _outline = null;
+        _candidates = const <WaypointHit>[];
+        _cycleIdx = 0;
       }
     });
     _noticeTimer = Timer(const Duration(milliseconds: 900), () {
@@ -157,12 +188,134 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
       return;
     }
 
-    final WaypointRef? reference =
-        WaypointLocator.locate(position, root, libRoot: widget.libRoot);
+    // Touch path: copy immediately, tap anywhere to dismiss.
+    _showBubble(
+      position,
+      WaypointLocator.locate(position, root, libRoot: widget.libRoot),
+      barrier: true,
+    );
+  }
+
+  void _showBubble(Offset target, WaypointRef? reference, {required bool barrier}) {
     setState(() {
-      _bubbleTarget = position;
+      _bubbleTarget = target;
       _bubbleRef = reference;
+      _bubbleBarrier = barrier;
+      _bubbleSeq++;
     });
+  }
+
+  // --- Mouse path: hover outlines, C resolves + copies + cycles ------------
+
+  // Hover events come only from a mouse or stylus, never touch, so this branch
+  // is reached exactly when the desktop UX is wanted — no platform check.
+  void _onHover(PointerHoverEvent event) {
+    if (!_enabled) {
+      return;
+    }
+    _hoverPosition = event.position;
+    final RenderObject? root = _appKey.currentContext?.findRenderObject();
+    if (root == null) {
+      return;
+    }
+    // Cheap, geometry-only bounds — no inspector work on hover.
+    final Rect? rect = WaypointLocator.boundsAt(event.position, root);
+    if (rect == _outline) {
+      // Same widget under the cursor: keep any in-progress cycle intact.
+      return;
+    }
+    setState(() {
+      _outline = rect;
+      // Moving to a new widget restarts the cycle; the candidate list is
+      // recomputed lazily on the next C press.
+      _candidates = const <WaypointHit>[];
+      _cycleIdx = 0;
+    });
+  }
+
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      return false;
+    }
+    final HardwareKeyboard keys = HardwareKeyboard.instance;
+
+    // Cmd/Ctrl+Shift+W toggles Waypoint (matches the web overlay).
+    if (event.logicalKey == LogicalKeyboardKey.keyW &&
+        keys.isShiftPressed &&
+        (keys.isMetaPressed || keys.isControlPressed)) {
+      _toggleEnabled();
+      return false;
+    }
+
+    if (!_enabled) {
+      return false;
+    }
+
+    // Plain C copies. Cmd/Ctrl are excluded so the platform's own copy still
+    // works, and typing into a text field is never hijacked.
+    if (event.logicalKey == LogicalKeyboardKey.keyC &&
+        !keys.isMetaPressed &&
+        !keys.isControlPressed &&
+        !_editableFocused()) {
+      _copyHovered();
+    }
+    // Always let the key through: observe, never steal.
+    return false;
+  }
+
+  /// True when a text field currently holds focus, so a bare C should type a
+  /// letter rather than trigger a copy.
+  static bool _editableFocused() {
+    final BuildContext? context = FocusManager.instance.primaryFocus?.context;
+    if (context == null) {
+      return false;
+    }
+    if (context.widget is EditableText) {
+      return true;
+    }
+    bool editable = false;
+    context.visitAncestorElements((Element element) {
+      if (element.widget is EditableText) {
+        editable = true;
+        return false;
+      }
+      return true;
+    });
+    return editable;
+  }
+
+  void _copyHovered() {
+    final Offset? position = _hoverPosition;
+    if (position == null || !mounted) {
+      return;
+    }
+    final RenderObject? root = _appKey.currentContext?.findRenderObject();
+    if (root == null) {
+      return;
+    }
+
+    // Resolve lazily and cache: the first C after a move pays for the inspector
+    // walk, later presses just advance through the cached candidates.
+    if (_candidates.isEmpty) {
+      _candidates =
+          WaypointLocator.locateAll(position, root, libRoot: widget.libRoot);
+      _cycleIdx = 0;
+    }
+
+    if (_candidates.isEmpty) {
+      // Nothing resolved — show the "no location" hint, no barrier.
+      _showBubble(position, null, barrier: false);
+      return;
+    }
+
+    final WaypointHit hit = _candidates[_cycleIdx];
+    _showBubble(position, hit.ref, barrier: false);
+    setState(() {
+      _outline = hit.bounds ?? _outline;
+    });
+    if (_candidates.length > 1) {
+      _cycleIdx = (_cycleIdx + 1) % _candidates.length;
+    }
   }
 
   void _dismiss() {
@@ -193,14 +346,32 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
             onPointerMove: _onPointerMove,
             onPointerUp: _onPointerEnd,
             onPointerCancel: _onPointerEnd,
+            // Hover fires for mouse/stylus only — the desktop path.
+            onPointerHover: _onHover,
             child: KeyedSubtree(key: _appKey, child: widget.child),
           ),
+          if (_enabled && _outline != null)
+            Positioned.fromRect(
+              rect: _outline!,
+              child: const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Color(0x146366F1),
+                    border: Border.fromBorderSide(
+                      BorderSide(color: Color(0xFF6366F1), width: 1.5),
+                    ),
+                    borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                  ),
+                ),
+              ),
+            ),
           if (target != null)
             WaypointBubble(
-              // A fresh key per press restarts the copy/fade state machine.
-              key: ValueKey<Offset>(target),
+              // A fresh key per copy restarts the copy/fade state machine.
+              key: ValueKey<int>(_bubbleSeq),
               target: target,
               reference: _bubbleRef,
+              barrier: _bubbleBarrier,
               onDismiss: _dismiss,
             ),
           // Invisible toggle region over the DEBUG banner corner. Double-tap
