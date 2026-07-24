@@ -10,12 +10,10 @@ export interface WaypointOptions {
    */
   force?: boolean
   /**
-   * Key that copies while the bubble is shown. Default 'c'.
+   * Key that copies the hovered element's reference. Default 'c'.
    * Single character ('x') or a KeyboardEvent.code ('F9').
    */
   copyKey?: string
-  /** copy immediately on hover-commit while Alt is held (default off) */
-  altCopy?: boolean
 }
 
 let warnedOrder = false
@@ -53,7 +51,6 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
       transformIndexHtml() {
         const overlayOpts: Record<string, unknown> = {}
         if (options.copyKey !== undefined) overlayOpts.copyKey = options.copyKey
-        if (options.altCopy !== undefined) overlayOpts.altCopy = options.altCopy
         const optsSnippet = Object.keys(overlayOpts).length
           ? `window.__WAYPOINT_OPTS__=Object.assign(window.__WAYPOINT_OPTS__||{},${JSON.stringify(overlayOpts)});`
           : ''

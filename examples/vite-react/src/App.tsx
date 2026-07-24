@@ -6,8 +6,8 @@ export function App() {
     <main style={{ fontFamily: 'system-ui', maxWidth: 720, margin: '40px auto' }}>
       <Header />
       <p>
-        Hover any element for 500ms — a bubble appears. Click the bubble, paste the
-        reference into your AI agent.
+        Hover any element and press <kbd>C</kbd> — the reference is copied. Paste it
+        into your AI agent.
       </p>
       <div style={{ display: 'flex', gap: 16 }}>
         <PricingCard plan="Free" price="$0" />

@@ -7,10 +7,10 @@ clipboard. Paste it to your AI coding agent. Done — no screenshots, no DOM
 dumps, no "the button on the left below the header".
 
 ```
-hover 500ms  →  ┌────────────────────────────────────────────────┐
-                │ PricingCard @ src/components/PricingCard.tsx:6 │  ← press C to copy
-                └────────────────────────────────────────────────┘
-paste to AI  →  agent opens the exact file at the exact line. One tool call.
+hover + press C  →  ┌────────────────────────────────────────────────┐
+                    │ PricingCard @ src/components/PricingCard.tsx:6 │  ✓ Copied
+                    └────────────────────────────────────────────────┘
+paste to AI      →  agent opens the exact file at the exact line. One tool call.
 ```
 
 Other inspectors copy context. Waypoint replaces it with a reference.
@@ -95,10 +95,10 @@ setContent { Waypoint { App() } }
 
 | Input | Action |
 |---|---|
-| Hover 500ms | bubble appears with the reference |
-| **C** while the bubble is shown | copies `Name @ file:line` |
+| Hover an element | outline appears instantly |
+| **C** while hovering | copies `Name @ file:line` + shows "✓ Copied" |
 | Move the mouse | dismisses the bubble |
-| ↑/↓ while the bubble is shown | select parent / child element |
+| ↑/↓ while hovering | select parent / child element (shows a preview) |
 | Esc | dismiss |
 | Ctrl/Cmd+Shift+W or click the corner ribbon | toggle waypoint on/off |
 | Right-click the corner ribbon | hide/show the ribbon (hidden = invisible but still clickable; remembered per site) |

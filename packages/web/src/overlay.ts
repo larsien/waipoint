@@ -1,23 +1,22 @@
 /**
  * Waypoint overlay — framework-agnostic dev runtime.
- * Hover 80ms: outline. Hover 500ms: bubble. Click bubble: copy `Name @ file:line`.
- * Touch: long-press 500ms. Wheel/arrows over bubble: parent/child nav.
- * Ctrl/Cmd+Shift+W: toggle. Esc: dismiss.
+ * Hover: outline. Press C (over the element): copy `Name @ file:line` + a
+ * "✓ Copied" confirmation. Arrows: parent/child nav (shows a preview bubble).
+ * Touch: long-press 500ms copies immediately. Ctrl/Cmd+Shift+W or ribbon
+ * click: toggle. Esc: dismiss.
  * Side-effect module; safe to import from every transformed file (runs once, browser only).
  */
 
 interface WaypointOpts {
-  /** copy immediately on hover-commit while Alt is held (default off) */
-  altCopy?: boolean
   /**
-   * Key that copies while the bubble is shown. Default 'c'.
+   * Key that copies the hovered element's reference. Default 'c'.
    * Single character ('x') or a KeyboardEvent.code ('F9').
    */
   copyKey?: string
 }
 
-const HOVER_OUTLINE_MS = 80
-const HOVER_COMMIT_MS = 500
+const HOVER_OUTLINE_MS = 60
+const LONG_PRESS_MS = 500 // touch only
 const COPIED_FADE_MS = 1400
 const TOUCH_MOVE_TOLERANCE = 10
 
@@ -39,10 +38,10 @@ function init(): void {
   let target: Element | null = null // element under inspection
   let childStack: Element[] = [] // for wheel-down back-navigation
   let bubbleVisible = false
-  let copied = false // ✓ Copied fade in progress — don't move-dismiss it
-  let commitPoint: { x: number; y: number } | null = null // pointer pos at bubble commit
+  let copied = false // ✓ Copied fade in progress
+  let hintShown = false // one-time "press C to copy" discovery hint
   let outlineTimer = 0
-  let commitTimer = 0
+  let pressTimer = 0 // touch long-press
   let fadeTimer = 0
   let touchStart: { x: number; y: number } | null = null
   let lastMouse: { x: number; y: number } | null = null
@@ -136,32 +135,40 @@ function init(): void {
     outlineEl.style.height = `${r.height + 4}px`
   }
 
-  const showBubble = (el: Element, viaTouch = false) => {
+  const positionBubble = (el: Element) => {
     const r = el.getBoundingClientRect()
-    bubbleEl.textContent = refOf(el)
-    const hint = document.createElement('span')
-    hint.className = 'hint'
-    hint.textContent = viaTouch ? 'tap to copy' : `${copyLabel()} to copy`
-    bubbleEl.appendChild(hint)
-    bubbleEl.classList.remove('copied')
     bubbleEl.style.opacity = '1'
     bubbleEl.style.display = 'block'
-    const bh = 32
-    const top = r.top - bh - 6
+    const top = r.top - 32 - 6
     bubbleEl.style.top = `${top < 4 ? r.bottom + 6 : top}px`
     bubbleEl.style.left = `${Math.max(4, Math.min(r.left, window.innerWidth - 300))}px`
     bubbleVisible = true
   }
 
-  const hideAll = () => {
-    clearTimeout(outlineTimer)
-    clearTimeout(commitTimer)
+  /** Preview bubble shown during arrow/wheel navigation (shows the ref + hint). */
+  const showPreview = (el: Element) => {
+    bubbleEl.textContent = refOf(el)
+    const hint = document.createElement('span')
+    hint.className = 'hint'
+    hint.textContent = `${copyLabel()} to copy`
+    bubbleEl.appendChild(hint)
+    bubbleEl.classList.remove('copied')
+    copied = false
+    positionBubble(el)
+  }
+
+  const hideBubble = () => {
     clearTimeout(fadeTimer)
-    outlineEl.style.display = 'none'
     bubbleEl.style.display = 'none'
     bubbleVisible = false
     copied = false
-    commitPoint = null
+  }
+
+  const hideAll = () => {
+    clearTimeout(outlineTimer)
+    clearTimeout(pressTimer)
+    outlineEl.style.display = 'none'
+    hideBubble()
     target = null
     childStack = []
   }
@@ -185,35 +192,34 @@ function init(): void {
     copied = true
     bubbleEl.textContent = `${refOf(el)}  ✓ Copied`
     bubbleEl.classList.add('copied')
+    positionBubble(el)
     clearTimeout(fadeTimer)
     fadeTimer = window.setTimeout(() => {
       bubbleEl.style.opacity = '0'
-      fadeTimer = window.setTimeout(hideAll, 320)
+      // hide only the bubble — leave the outline on whatever is hovered now
+      fadeTimer = window.setTimeout(hideBubble, 320)
     }, COPIED_FADE_MS)
   }
 
-  const inspect = (el: Element, altHeld: boolean) => {
+  // hover just outlines — copying is on the C key, so the bubble never
+  // flickers as the mouse passes over elements
+  const inspect = (el: Element) => {
     if (el === target) return
     clearTimeout(outlineTimer)
-    clearTimeout(commitTimer)
-    clearTimeout(fadeTimer)
-    bubbleEl.style.display = 'none'
-    bubbleVisible = false
     target = el
     childStack = []
+    if (!copied) hideBubble() // clear a lingering nav preview, keep ✓ Copied fade
     outlineTimer = window.setTimeout(() => positionOutline(el), HOVER_OUTLINE_MS)
-    commitTimer = window.setTimeout(() => {
-      positionOutline(el)
-      showBubble(el)
-      commitPoint = lastMouse ? { ...lastMouse } : null
-      if (getOpts().altCopy && altHeld) commitCopy(el)
-    }, HOVER_COMMIT_MS)
+    if (!hintShown) {
+      hintShown = true
+      showNotice(`hover + ${copyLabel()} to copy`)
+    }
   }
 
   const retarget = (el: Element) => {
     target = el
     positionOutline(el)
-    showBubble(el)
+    showPreview(el)
   }
 
   const selectParent = () => {
@@ -266,8 +272,8 @@ function init(): void {
       if (insideOverlay(e)) return
       lastMouse = { x: e.clientX, y: e.clientY }
       const el = findTarget(e.target as Element | null)
-      if (el) inspect(el, e.altKey)
-      else hideAll()
+      if (el) inspect(el)
+      else if (!copied) hideAll()
     },
     { capture: true, passive: true },
   )
@@ -280,12 +286,13 @@ function init(): void {
       const el = findTarget(e.target as Element | null)
       if (!el) return
       touchStart = { x: e.clientX, y: e.clientY }
-      clearTimeout(commitTimer)
-      commitTimer = window.setTimeout(() => {
+      clearTimeout(pressTimer)
+      pressTimer = window.setTimeout(() => {
+        // touch long-press copies immediately (matches Flutter/Compose)
         target = el
         positionOutline(el)
-        showBubble(el, true)
-      }, HOVER_COMMIT_MS)
+        commitCopy(el)
+      }, LONG_PRESS_MS)
     },
     { capture: true, passive: true },
   )
@@ -294,15 +301,6 @@ function init(): void {
     (e) => {
       if (e.pointerType === 'mouse') {
         lastMouse = { x: e.clientX, y: e.clientY }
-        // committed bubble: any real mouse movement dismisses it (copy = key press)
-        if (bubbleVisible && !copied && commitPoint) {
-          if (
-            Math.abs(e.clientX - commitPoint.x) > TOUCH_MOVE_TOLERANCE ||
-            Math.abs(e.clientY - commitPoint.y) > TOUCH_MOVE_TOLERANCE
-          ) {
-            hideAll()
-          }
-        }
         return
       }
       if (!touchStart) return
@@ -311,7 +309,7 @@ function init(): void {
         Math.abs(e.clientY - touchStart.y) > TOUCH_MOVE_TOLERANCE
       ) {
         touchStart = null
-        clearTimeout(commitTimer)
+        clearTimeout(pressTimer)
       }
     },
     { capture: true, passive: true },
@@ -321,7 +319,7 @@ function init(): void {
     (e) => {
       if (e.pointerType === 'mouse') return
       touchStart = null
-      if (!bubbleVisible) clearTimeout(commitTimer)
+      clearTimeout(pressTimer)
     },
     { capture: true, passive: true },
   )
@@ -348,7 +346,7 @@ function init(): void {
       setEnabled(!enabled)
       return
     }
-    if (!bubbleVisible) return
+    if (!enabled || !target) return
     // Plain copy key (default C; Alt held is fine — macOS Option+C types "ç",
     // hence e.code). Cmd/Ctrl excluded so native copy still works, and typing
     // into an editable element is never hijacked.
@@ -357,7 +355,7 @@ function init(): void {
       !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
     if (e.code === copyCode() && !e.metaKey && !e.ctrlKey && !editable) {
       e.preventDefault()
-      if (target) commitCopy(target)
+      commitCopy(target)
       return
     }
     if (e.key === 'Escape') hideAll()
