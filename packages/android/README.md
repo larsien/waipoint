@@ -1,4 +1,4 @@
-# waypoint-android
+# waipoint-android
 
 **Your tokens are precious. Point, don't describe.**
 
@@ -26,8 +26,8 @@ builds, an API-identical no-op goes into release builds.
 
 ```kotlin
 dependencies {
-    debugImplementation("dev.waypoint:waypoint-android:0.1.0")
-    releaseImplementation("dev.waypoint:waypoint-android-noop:0.1.0")
+    debugImplementation("dev.waipoint:waipoint-android:0.1.0")
+    releaseImplementation("dev.waipoint:waipoint-android-noop:0.1.0")
 }
 ```
 
@@ -114,7 +114,7 @@ up first.
   copies, and only ever from a long press it observed — it never blocks the app.
 - `sourceFile` is a bare file name (`LoginScreen.kt`), not a path — that is all
   Compose records. The Waypoint skill resolves it with a single `Glob`.
-- An app whose own package is literally `dev.waypoint.android` would be filtered out
+- An app whose own package is literally `dev.waipoint.android` would be filtered out
   as framework code.
 
 ## Verification
@@ -125,23 +125,23 @@ Everything below was run against this repository on an emulator (Android 14/15).
 cd packages/android
 
 # Library, no-op, and demo app all assemble
-./gradlew :waypoint-android:assembleDebug :waypoint-android-noop:assembleRelease \
+./gradlew :waipoint-android:assembleDebug :waipoint-android-noop:assembleRelease \
           :example:assembleDebug :example:assembleRelease
 
 # Pure logic: reference formatting, package filtering, bubble placement,
 # corner detection, toggle notice text
-./gradlew :waypoint-android:testDebugUnitTest
+./gradlew :waipoint-android:testDebugUnitTest
 
 # End-to-end on a device/emulator: long press resolves to a real source location and
 # copies on its own, and the corner double tap gates detection on and off
-./gradlew :waypoint-android:connectedDebugAndroidTest
+./gradlew :waipoint-android:connectedDebugAndroidTest
 ```
 
 Manual check with the demo app:
 
 ```bash
 ./gradlew :example:installDebug
-adb shell am start -n dev.waypoint.example/.MainActivity
+adb shell am start -n dev.waipoint.example/.MainActivity
 ```
 
 Long-press the "Primary" button for half a second: a bubble reading
@@ -154,7 +154,7 @@ Release builds must not contain the implementation:
 
 ```bash
 unzip -p ../../examples/compose/build/outputs/apk/release/example-release-unsigned.apk \
-  'classes*.dex' | strings | grep -o "dev/waypoint/android/[A-Za-z]*" | sort -u
+  'classes*.dex' | strings | grep -o "dev/waipoint/android/[A-Za-z]*" | sort -u
 ```
 
 Debug lists `WaypointKt`, `WaypointBubbleKt`, `SlotTreeHitTestKt`, `LongPressKt`.
@@ -165,7 +165,7 @@ names.
 
 ```
 packages/android/
-  waypoint-android/          # the library
-  waypoint-android-noop/     # API-identical no-op for release builds
+  waipoint-android/          # the library
+  waipoint-android-noop/     # API-identical no-op for release builds
 examples/compose/            # demo app, wired up as :example
 ```

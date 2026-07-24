@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.waypoint.example"
+    namespace = "dev.waipoint.example"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.waypoint.example"
+        applicationId = "dev.waipoint.example"
         minSdk = 23
         targetSdk = 36
         versionCode = 1
@@ -40,8 +40,8 @@ kotlin {
 
 dependencies {
     // The pairing every Waypoint user writes: real thing in debug, no-op in release.
-    debugImplementation(project(":waypoint-android"))
-    releaseImplementation(project(":waypoint-android-noop"))
+    debugImplementation(project(":waipoint-android"))
+    releaseImplementation(project(":waipoint-android-noop"))
 
     val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
     implementation(composeBom)

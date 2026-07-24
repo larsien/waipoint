@@ -14,10 +14,10 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "waypoint-android-build"
+rootProject.name = "waipoint-android-build"
 
-include(":waypoint-android")
-include(":waypoint-android-noop")
+include(":waipoint-android")
+include(":waipoint-android-noop")
 
 // The demo app lives in the monorepo's shared examples/ directory.
 include(":example")

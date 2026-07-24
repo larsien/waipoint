@@ -83,8 +83,8 @@ artifact for release builds):
 
 ```kotlin
 // build.gradle.kts
-debugImplementation(project(":waypoint-android"))
-releaseImplementation(project(":waypoint-android-noop"))
+debugImplementation(project(":waipoint-android"))
+releaseImplementation(project(":waipoint-android-noop"))
 ```
 
 ```kotlin
