@@ -65,7 +65,7 @@ Not on pub.dev yet — use a path/git dependency:
 ```yaml
 # pubspec.yaml
 dependencies:
-  waipoint_flutter:
+  waipoint:
     path: ../waypoint/packages/flutter   # or a git dependency
 ```
 

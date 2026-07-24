@@ -1,5 +1,5 @@
 name: waypoint_example
-description: "Minimal demo app for waipoint_flutter — long-press any widget to copy its source reference."
+description: "Minimal demo app for waipoint — long-press any widget to copy its source reference."
 publish_to: none
 version: 0.1.0
 
@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  waipoint_flutter:
+  waipoint:
     path: ../../packages/flutter
 
 dev_dependencies:

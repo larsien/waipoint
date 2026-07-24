@@ -1,4 +1,4 @@
-# waipoint_flutter
+# waipoint
 
 **Your tokens are precious. Point, don't describe.**
 
@@ -18,7 +18,7 @@ Other inspectors copy context. Waypoint replaces it with a reference.
 One line. Wrap your app:
 
 ```dart
-import 'package:waipoint_flutter/waipoint_flutter.dart';
+import 'package:waipoint/waipoint.dart';
 
 void main() => runApp(const WaypointOverlay(child: MyApp()));
 ```

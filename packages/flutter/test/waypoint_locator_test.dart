@@ -2,10 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:waipoint_flutter/src/waypoint_bubble.dart';
-import 'package:waipoint_flutter/src/waypoint_locator.dart';
-import 'package:waipoint_flutter/src/waypoint_ref.dart';
-import 'package:waipoint_flutter/waipoint_flutter.dart';
+import 'package:waipoint/src/waypoint_bubble.dart';
+import 'package:waipoint/src/waypoint_locator.dart';
+import 'package:waipoint/src/waypoint_ref.dart';
+import 'package:waipoint/waipoint.dart';
 
 Map<String, Object?> _node({
   required String description,

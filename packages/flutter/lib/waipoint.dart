@@ -13,6 +13,6 @@
 ///
 /// In a release build [WaypointOverlay] returns its child unchanged and the
 /// rest of this package is tree-shaken away.
-library waipoint_flutter;
+library waipoint;
 
 export 'src/waypoint_overlay.dart' show WaypointOverlay;

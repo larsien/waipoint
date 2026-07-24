@@ -39,12 +39,12 @@ Manual:
   Turbopack.
 - **Svelte + Vite**: same as Vite; no extra config — Svelte dev mode already
   attaches source locations.
-- **Flutter**: `flutter pub add waipoint_flutter`, then wrap the app root:
+- **Flutter**: `flutter pub add waipoint`, then wrap the app root:
   `runApp(WaypointOverlay(child: MyApp()))`. Debug builds only; release builds
   return the child untouched.
 - **Android Compose**: in gradle:
-  `debugImplementation("io.github.waipoint:waypoint-android:<ver>")` and
-  `releaseImplementation("io.github.waipoint:waypoint-android-noop:<ver>")`,
+  `debugImplementation("dev.waipoint:waipoint-android:<ver>")` and
+  `releaseImplementation("dev.waipoint:waipoint-android-noop:<ver>")`,
   then wrap the root composable: `setContent { Waypoint { App() } }`.
 
 Waypoint is dev/debug-only by default. Never enable `force` in production

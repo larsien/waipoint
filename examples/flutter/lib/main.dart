@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:waipoint_flutter/waipoint_flutter.dart';
+import 'package:waipoint/waipoint.dart';
 
 // The whole integration: wrap your app once.
 //

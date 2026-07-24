@@ -1,6 +1,6 @@
-name: waipoint_flutter
+name: waipoint
 description: "Point at a widget, copy `Name @ file:line`, and paste the reference straight into your AI coding agent."
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/waypoint-ui/waypoint
 issue_tracker: https://github.com/waypoint-ui/waypoint/issues
 
