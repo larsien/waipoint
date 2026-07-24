@@ -54,8 +54,9 @@ fun DemoScreen() {
                 style = MaterialTheme.typography.headlineSmall,
             )
             Text(
-                text = "Long-press anything for half a second, then tap the bubble " +
-                    "to copy its source reference.",
+                text = "Long-press anything for half a second — its source reference " +
+                    "is copied instantly. Double-tap the top-right corner to toggle " +
+                    "Waypoint off.",
                 style = MaterialTheme.typography.bodyMedium,
             )
 

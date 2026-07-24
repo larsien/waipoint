@@ -8,14 +8,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import dev.waypoint.android.Waypoint
@@ -24,10 +26,11 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * End-to-end check of the mechanism that cannot be unit tested: composition data has
+ * End-to-end checks of the mechanism that cannot be unit tested: composition data has
  * to reach the inspection tables, `asTree()` has to expose a source location for it,
- * and the hit test has to land on application code rather than on the framework
- * composables underneath it.
+ * the hit test has to land on application code, the copy has to happen on the long
+ * press itself, and the corner toggle has to gate detection — all without consuming
+ * the app's own gestures.
  */
 class WaypointHitTestTest {
 
@@ -61,7 +64,7 @@ class WaypointHitTestTest {
     }
 
     @Test
-    fun bubbleCopiesAndConfirms() {
+    fun longPressCopiesImmediatelyWithoutTappingTheBubble() {
         rule.setContent {
             Waypoint {
                 Column(modifier = Modifier.fillMaxSize()) {
@@ -73,9 +76,36 @@ class WaypointHitTestTest {
         rule.onNodeWithTag("target").performTouchInput { longClick() }
         rule.waitForIdle()
 
-        rule.onNodeWithText("@", substring = true).performTouchInput { click() }
-        rule.waitForIdle()
+        // The reference is shown and "✓ Copied" appears on its own — no bubble tap.
+        rule.onNodeWithText("@", substring = true).assertExists()
         rule.onNodeWithText("Copied", substring = true).assertExists()
+    }
+
+    @Test
+    fun cornerDoubleTapTogglesDetectionOff() {
+        rule.setContent {
+            Waypoint {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    TargetBox()
+                }
+            }
+        }
+
+        // Double-tap the top-right corner to disable Waypoint.
+        rule.onRoot().performTouchInput { doubleClick(Offset(width - 8f, 8f)) }
+        rule.waitForIdle()
+
+        // A long press no longer produces a bubble while disabled.
+        rule.onNodeWithTag("target").performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.onNodeWithText("@", substring = true).assertDoesNotExist()
+
+        // Double-tapping the corner again re-enables it.
+        rule.onRoot().performTouchInput { doubleClick(Offset(width - 8f, 8f)) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("target").performTouchInput { longClick() }
+        rule.waitForIdle()
+        rule.onNodeWithText("@", substring = true).assertExists()
     }
 }
 

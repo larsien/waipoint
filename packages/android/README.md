@@ -2,16 +2,19 @@
 
 **Your tokens are precious. Point, don't describe.**
 
-Long-press any UI element in your running Compose app. A bubble appears with the
-source reference of the composable under your finger. Tap it, and
+Long-press any UI element in your running Compose app. The source reference of the
+composable under your finger —
 
 ```
 Text @ MainActivity.kt:63
 ```
 
-is on your clipboard, ready to paste into Claude Code, Cursor, or whatever agent you
-are pairing with. No more "the icon at the top left of the login button" and three
-rounds of `grep`.
+— is copied to your clipboard **immediately**; a bubble pops up to confirm and fades
+on its own. Paste it into Claude Code, Cursor, or whatever agent you are pairing with.
+No more "the icon at the top left of the login button" and three rounds of `grep`.
+
+Double-tap the top-right corner to toggle Waypoint off (and on again) when you just
+want to use the app.
 
 Debug builds only — the release artifact is a no-op that composes your content and
 nothing else.
@@ -44,17 +47,25 @@ That is the whole integration. No annotations, no compiler plugin, no build conf
 
 ## How it works
 
-1. `Waypoint` calls `Composer.collectParameterInformation()`, which makes the runtime
-   retain the source information the Compose compiler already emits into debug
-   builds, and publishes a `CompositionData` set through `LocalInspectionTables`.
+1. `Waypoint` calls `Composer.collectParameterInformation()` **once**, which makes the
+   runtime retain the source information the Compose compiler already emits into debug
+   builds, and publishes a `CompositionData` set through `LocalInspectionTables`. It
+   must be called exactly once: re-invoking it on later recompositions strips the
+   retained source info from any content that did not itself recompose.
 2. A `pointerInput` observes presses on `PointerEventPass.Initial` and reports one
    held for 500 ms without moving. It never consumes anything, so your own click
    handlers, scrolling, and gestures behave exactly as they did before.
 3. Only at that moment, `asTree()` (from `ui-tooling-data`) turns the recorded
    compositions into a `Group` tree. Waypoint picks the deepest group whose bounds
-   contain the touch and whose source location belongs to application code.
-4. The bubble shows `Name @ File.kt:42`; tapping it copies, shows `✓ Copied`, and
-   disappears after 1.4 s. Tapping anywhere else dismisses it.
+   contain the touch and whose source location belongs to application code, and copies
+   the reference to the clipboard right away.
+4. The bubble is only a confirmation: it shows `Name @ File.kt:42` with a `✓ Copied`
+   line, lingers 1.4 s, then fades out. Tapping the bubble does nothing (the copy has
+   already happened); tapping anywhere else dismisses it at once.
+5. A separate observer watches the top-right 64 dp corner for a double tap (again
+   observe-only, never consuming — a single tap still reaches the app) and toggles
+   detection on or off, showing a brief `waypoint on`/`waypoint off` notice. While
+   off, no long press is resolved.
 
 Compose stores only a *hash* of the package name, so framework code is filtered by
 hashing a list of known `androidx.compose.*` packages — the same trick the Layout
@@ -99,8 +110,8 @@ up first.
   a `Button { Text("Primary") }`, that is the `Text` call — the same line you would
   want to edit anyway.
 - Because Waypoint never consumes the gesture, long-pressing a button still triggers
-  that button's `onClick` when you lift your finger. This is deliberate: the copy is
-  only ever triggered by tapping the bubble.
+  that button's `onClick` when you lift your finger. This is deliberate: Waypoint only
+  copies, and only ever from a long press it observed — it never blocks the app.
 - `sourceFile` is a bare file name (`LoginScreen.kt`), not a path — that is all
   Compose records. The Waypoint skill resolves it with a single `Glob`.
 - An app whose own package is literally `dev.waypoint.android` would be filtered out
@@ -108,8 +119,7 @@ up first.
 
 ## Verification
 
-Everything below was run against this repository on an emulator
-(`Pixel_7_API_35`, Android 15).
+Everything below was run against this repository on an emulator (Android 14/15).
 
 ```bash
 cd packages/android
@@ -118,11 +128,12 @@ cd packages/android
 ./gradlew :waypoint-android:assembleDebug :waypoint-android-noop:assembleRelease \
           :example:assembleDebug :example:assembleRelease
 
-# Pure logic: reference formatting, package filtering, bubble placement
+# Pure logic: reference formatting, package filtering, bubble placement,
+# corner detection, toggle notice text
 ./gradlew :waypoint-android:testDebugUnitTest
 
-# End-to-end on a device/emulator: long press resolves to a real source location,
-# and tapping the bubble copies and confirms
+# End-to-end on a device/emulator: long press resolves to a real source location and
+# copies on its own, and the corner double tap gates detection on and off
 ./gradlew :waypoint-android:connectedDebugAndroidTest
 ```
 
@@ -133,9 +144,11 @@ Manual check with the demo app:
 adb shell am start -n dev.waypoint.example/.MainActivity
 ```
 
-Long-press the "Primary" button for half a second. A bubble reading
-`Text @ MainActivity.kt:63` appears above an outlined button; tapping it shows
-`✓ Copied` and puts that line on the clipboard.
+Long-press the "Primary" button for half a second: a bubble reading
+`Text @ MainActivity.kt:63` (plus `✓ Copied`) appears above an outlined button and
+that line is already on the clipboard — no tap needed. Double-tap the top-right
+corner to see `waypoint off`; long presses then do nothing until you double-tap it
+again.
 
 Release builds must not contain the implementation:
 

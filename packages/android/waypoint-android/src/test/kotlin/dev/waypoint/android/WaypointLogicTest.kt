@@ -1,5 +1,6 @@
 package dev.waypoint.android
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -71,5 +72,27 @@ class WaypointLogicTest {
         )
         // Clamped horizontally, and the below-placement clamped to the bottom edge.
         assertEquals(IntOffset(1080 - 220, 120 - 40), offset)
+    }
+
+    @Test
+    fun `corner detection accepts the top-right square only`() {
+        val width = 1080
+        val corner = 160f
+
+        // Inside the top-right square.
+        assertTrue(isInTopRightCorner(Offset(1080f, 0f), width, corner))
+        assertTrue(isInTopRightCorner(Offset(width - corner, corner), width, corner))
+        assertTrue(isInTopRightCorner(Offset(1000f, 40f), width, corner))
+
+        // Too far left, too far down, or the opposite corner.
+        assertFalse(isInTopRightCorner(Offset(width - corner - 1f, 40f), width, corner))
+        assertFalse(isInTopRightCorner(Offset(1050f, corner + 1f), width, corner))
+        assertFalse(isInTopRightCorner(Offset(0f, 0f), width, corner))
+    }
+
+    @Test
+    fun `toggle notice text reflects the resulting state`() {
+        assertEquals("waypoint on", toggleNotice(enabled = true))
+        assertEquals("waypoint off", toggleNotice(enabled = false))
     }
 }
