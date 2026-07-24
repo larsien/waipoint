@@ -9,6 +9,11 @@
 interface WaypointOpts {
   /** copy immediately on hover-commit while Alt is held (default off) */
   altCopy?: boolean
+  /**
+   * Key that copies while the bubble is shown. Default 'c'.
+   * Single character ('x') or a KeyboardEvent.code ('F9').
+   */
+  copyKey?: string
 }
 
 const HOVER_OUTLINE_MS = 80
@@ -17,7 +22,18 @@ const COPIED_FADE_MS = 1400
 const TOUCH_MOVE_TOLERANCE = 10
 
 function init(): void {
-  const opts: WaypointOpts = (window as any).__WAYPOINT_OPTS__ ?? {}
+  // Read lazily so opts set after the overlay loads (e.g. from app code or a
+  // bundler-injected snippet that runs later) still take effect.
+  const getOpts = (): WaypointOpts => (window as any).__WAYPOINT_OPTS__ ?? {}
+  const copyKey = () => getOpts().copyKey ?? 'c'
+  const copyCode = () => {
+    const k = copyKey()
+    return k.length === 1 ? `Key${k.toUpperCase()}` : k
+  }
+  const copyLabel = () => {
+    const k = copyKey()
+    return k.length === 1 ? k.toUpperCase() : k
+  }
 
   let enabled = true
   let target: Element | null = null // element under inspection
@@ -30,7 +46,6 @@ function init(): void {
   let fadeTimer = 0
   let touchStart: { x: number; y: number } | null = null
   let lastMouse: { x: number; y: number } | null = null
-  const isMac = /Mac|iP/.test(navigator.platform)
 
   // --- shadow DOM UI ------------------------------------------------------
   const host = document.createElement('div')
@@ -126,7 +141,7 @@ function init(): void {
     bubbleEl.textContent = refOf(el)
     const hint = document.createElement('span')
     hint.className = 'hint'
-    hint.textContent = viaTouch ? 'tap to copy' : isMac ? '⌥C to copy' : 'Alt+C to copy'
+    hint.textContent = viaTouch ? 'tap to copy' : `${copyLabel()} to copy`
     bubbleEl.appendChild(hint)
     bubbleEl.classList.remove('copied')
     bubbleEl.style.opacity = '1'
@@ -191,7 +206,7 @@ function init(): void {
       positionOutline(el)
       showBubble(el)
       commitPoint = lastMouse ? { ...lastMouse } : null
-      if (opts.altCopy && altHeld) commitCopy(el)
+      if (getOpts().altCopy && altHeld) commitCopy(el)
     }, HOVER_COMMIT_MS)
   }
 
@@ -279,7 +294,7 @@ function init(): void {
     (e) => {
       if (e.pointerType === 'mouse') {
         lastMouse = { x: e.clientX, y: e.clientY }
-        // committed bubble: any real mouse movement dismisses it (copy is ⌥C/Alt+C)
+        // committed bubble: any real mouse movement dismisses it (copy = key press)
         if (bubbleVisible && !copied && commitPoint) {
           if (
             Math.abs(e.clientX - commitPoint.x) > TOUCH_MOVE_TOLERANCE ||
@@ -334,8 +349,13 @@ function init(): void {
       return
     }
     if (!bubbleVisible) return
-    // e.code, not e.key — macOS Option+C types "ç"
-    if (e.altKey && e.code === 'KeyC') {
+    // Plain copy key (default C; Alt held is fine — macOS Option+C types "ç",
+    // hence e.code). Cmd/Ctrl excluded so native copy still works, and typing
+    // into an editable element is never hijacked.
+    const t = e.target as HTMLElement | null
+    const editable =
+      !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+    if (e.code === copyCode() && !e.metaKey && !e.ctrlKey && !editable) {
       e.preventDefault()
       if (target) commitCopy(target)
       return

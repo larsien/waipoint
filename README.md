@@ -8,7 +8,7 @@ dumps, no "the button on the left below the header".
 
 ```
 hover 500ms  →  ┌────────────────────────────────────────────────┐
-                │ PricingCard @ src/components/PricingCard.tsx:6 │  ← ⌥C to copy
+                │ PricingCard @ src/components/PricingCard.tsx:6 │  ← press C to copy
                 └────────────────────────────────────────────────┘
 paste to AI  →  agent opens the exact file at the exact line. One tool call.
 ```
@@ -96,12 +96,16 @@ setContent { Waypoint { App() } }
 | Input | Action |
 |---|---|
 | Hover 500ms | bubble appears with the reference |
-| **⌥C / Alt+C** while the bubble is shown | copies `Name @ file:line` |
+| **C** while the bubble is shown | copies `Name @ file:line` |
 | Move the mouse | dismisses the bubble |
 | ↑/↓ while the bubble is shown | select parent / child element |
 | Esc | dismiss |
 | Ctrl/Cmd+Shift+W or click the corner ribbon | toggle waypoint on/off |
 | Right-click the corner ribbon | hide/show the ribbon (hidden = invisible but still clickable; remembered per site) |
+
+The copy key is configurable: `waypoint({ copyKey: 'x' })` (single character or
+a `KeyboardEvent.code` like `'F9'`). Typing in inputs is never hijacked, and
+Cmd/Ctrl+C stays native.
 
 ### Web (touch)
 

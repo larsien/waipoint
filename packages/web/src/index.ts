@@ -9,6 +9,13 @@ export interface WaypointOptions {
    * Paths stay project-relative either way; absolute paths are never emitted.
    */
   force?: boolean
+  /**
+   * Key that copies while the bubble is shown. Default 'c'.
+   * Single character ('x') or a KeyboardEvent.code ('F9').
+   */
+  copyKey?: string
+  /** copy immediately on hover-commit while Alt is held (default off) */
+  altCopy?: boolean
 }
 
 let warnedOrder = false
@@ -44,6 +51,12 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
       ...(force ? {} : { apply: 'serve' as const }),
       // guarantees the overlay loads even when no JSX file is transformed (e.g. Svelte apps)
       transformIndexHtml() {
+        const overlayOpts: Record<string, unknown> = {}
+        if (options.copyKey !== undefined) overlayOpts.copyKey = options.copyKey
+        if (options.altCopy !== undefined) overlayOpts.altCopy = options.altCopy
+        const optsSnippet = Object.keys(overlayOpts).length
+          ? `window.__WAYPOINT_OPTS__=Object.assign(window.__WAYPOINT_OPTS__||{},${JSON.stringify(overlayOpts)});`
+          : ''
         return [
           {
             tag: 'script',
@@ -51,7 +64,7 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
             // /@id/ form so the browser can resolve it even when the HTML is
             // SSR-generated and bypasses Vite's bare-import rewriting
             // (TanStack Start, SvelteKit, etc.)
-            children: 'import "/@id/waypoint-ui/overlay"',
+            children: `${optsSnippet}import "/@id/waypoint-ui/overlay"`,
             injectTo: 'body' as const,
           },
         ]
