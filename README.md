@@ -97,6 +97,7 @@ setContent { Waypoint { App() } }
 |---|---|
 | Hover an element | outline appears instantly |
 | **C** while hovering | copies `Name @ file:line` + shows "✓ Copied" |
+| **C** again (without moving) | copies the next overlapping widget under the cursor |
 | Move the mouse | dismisses the bubble |
 | ↑/↓ while hovering | select parent / child element (shows a preview) |
 | Esc | dismiss |

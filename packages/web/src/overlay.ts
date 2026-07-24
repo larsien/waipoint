@@ -1,7 +1,8 @@
 /**
  * Waypoint overlay — framework-agnostic dev runtime.
  * Hover: outline. Press C (over the element): copy `Name @ file:line` + a
- * "✓ Copied" confirmation. Arrows: parent/child nav (shows a preview bubble).
+ * "✓ Copied" confirmation. Press C again: cycle to the next overlapping widget
+ * under the cursor. Arrows: parent/child nav (shows a preview bubble).
  * Touch: long-press 500ms copies immediately. Ctrl/Cmd+Shift+W or ribbon
  * click: toggle. Esc: dismiss.
  * Side-effect module; safe to import from every transformed file (runs once, browser only).
@@ -37,6 +38,8 @@ function init(): void {
   let enabled = true
   let target: Element | null = null // element under inspection
   let childStack: Element[] = [] // for wheel-down back-navigation
+  let candidates: Element[] = [] // tagged elements stacked under the cursor
+  let cycleIdx = 0 // which candidate the next C press copies
   let bubbleVisible = false
   let copied = false // ✓ Copied fade in progress
   let hintShown = false // one-time "press C to copy" discovery hint
@@ -114,6 +117,22 @@ function init(): void {
       if (el.hasAttribute?.('data-wp') || svelteLoc(el)) return el
     }
     return null
+  }
+
+  // All tagged elements stacked at (x, y), topmost/innermost first. Lets C
+  // cycle through overlapping widgets that a single hover can't disambiguate.
+  const candidatesAt = (x: number, y: number): Element[] => {
+    const seen = new Set<Element>()
+    const out: Element[] = []
+    for (const raw of document.elementsFromPoint(x, y)) {
+      if (raw === host || raw.getRootNode() !== document) continue
+      const t = findTarget(raw)
+      if (t && !seen.has(t)) {
+        seen.add(t)
+        out.push(t)
+      }
+    }
+    return out
   }
 
   const refOf = (el: Element): string => {
@@ -271,9 +290,15 @@ function init(): void {
       if (!enabled || e.pointerType !== 'mouse') return
       if (insideOverlay(e)) return
       lastMouse = { x: e.clientX, y: e.clientY }
-      const el = findTarget(e.target as Element | null)
-      if (el) inspect(el)
-      else if (!copied) hideAll()
+      const stack = candidatesAt(e.clientX, e.clientY)
+      if (!stack.length) {
+        if (!copied) hideAll()
+        return
+      }
+      if (stack[0] === target && candidates.length) return // same top — keep the cycle
+      candidates = stack
+      cycleIdx = 0
+      inspect(stack[0])
     },
     { capture: true, passive: true },
   )
@@ -355,7 +380,14 @@ function init(): void {
       !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
     if (e.code === copyCode() && !e.metaKey && !e.ctrlKey && !editable) {
       e.preventDefault()
-      commitCopy(target)
+      // Each press copies the current candidate, then advances — so pressing C
+      // again picks the next overlapping widget under the cursor, outlines it,
+      // and copies that one.
+      const el = candidates[cycleIdx] ?? target
+      target = el
+      positionOutline(el)
+      commitCopy(el)
+      if (candidates.length > 1) cycleIdx = (cycleIdx + 1) % candidates.length
       return
     }
     if (e.key === 'Escape') hideAll()
