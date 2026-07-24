@@ -2,7 +2,8 @@
 
 > **Your tokens are precious. Point, don't describe.**
 
-*Package id: `waipoint` (npm) — brand styled **wAIpoint**.*
+*Package id: `waipoint` (npm, pub.dev) — brand styled **wAIpoint**.*
+*[한국어 문서](README.ko.md)*
 
 Point at a UI element in your running app. Get `Name @ file:line` on your
 clipboard. Paste it to your AI coding agent. Done — no screenshots, no DOM
@@ -43,7 +44,24 @@ export default defineConfig({
 })
 ```
 
-### Next.js (webpack)
+### Vue + Vite
+
+```bash
+pnpm add -D waipoint
+```
+
+```ts
+// vite.config.ts
+import waypoint from 'waipoint/vite'
+export default defineConfig({
+  plugins: [waypoint(), vue()],
+})
+```
+
+Vue SFCs are read with your project's own `vue/compiler-sfc`, so nothing extra is
+installed and the compiler version always matches your app's Vue.
+
+### Next.js (Turbopack or webpack)
 
 ```js
 // next.config.mjs
@@ -51,7 +69,10 @@ import { withWaypoint } from 'waipoint/next'
 export default withWaypoint(nextConfig)
 ```
 
-Turbopack is not supported yet — dev with webpack.
+One wrapper covers both bundlers. Turbopack has no client entry hook, so the
+overlay is loaded from `instrumentation-client.ts` — `npx waipoint init` writes
+it, and `npx waipoint doctor` tells you if it is missing. (Without that file the
+overlay still loads in any app that has at least one `"use client"` module.)
 
 ### Svelte + Vite
 
@@ -66,7 +87,7 @@ Not on pub.dev yet — use a path/git dependency:
 # pubspec.yaml
 dependencies:
   waipoint:
-    path: ../waypoint/packages/flutter   # or a git dependency
+    path: ../waipoint/packages/flutter   # or a git dependency
 ```
 
 ```dart
@@ -78,8 +99,10 @@ Long-press any widget for 500ms — the reference is copied instantly and a
 
 ### Android (Jetpack Compose)
 
-Not on Maven Central yet — build from `packages/android` (includes a no-op
-artifact for release builds):
+Not on Maven Central yet — publishing is wired up
+(`io.github.larsien:waipoint-android`), but until the first release, build from
+`packages/android` (`./gradlew publishToMavenLocal`, or depend on the projects
+directly). There is a separate no-op artifact for release builds:
 
 ```kotlin
 // build.gradle.kts
@@ -137,28 +160,64 @@ double-tap the top-right corner to toggle.
 | Platform | Mechanism |
 |---|---|
 | React / JSX | build-time babel transform adds `data-wp="Name@file:line"` to host elements (React 19 removed `_debugSource`; build-time injection is the only version-proof path) |
+| Vue | the SFC template is parsed with the project's `vue/compiler-sfc` and `data-wp` is inserted inline, so line numbers never shift |
 | Svelte | reads `__svelte_meta.loc` that Svelte dev mode already attaches |
 | Flutter | `--track-widget-creation` (debug default) + `WidgetInspectorService` creation locations |
 | Compose | compiler `SourceInformation` (debug default) read via `ui-tooling-data` at long-press time |
 
 ## Why references beat context
 
-Illustrative targeting cost per "change this element" request (pre-benchmark
-hypotheses — the benchmark in `benchmark/` measures real numbers with
-`claude -p`; we report UI-targeting savings only, not total coding tokens):
+Measured, not guessed. `benchmark/run.mjs` gives the same five edit tasks to
+`claude -p` twice — once described in words, once as a wAIpoint reference — over
+`examples/vite-react`, and records what it cost to get to the right file.
+Medians of five tasks, both conditions landed the edit 5/5:
 
-| Method | Targeting input | Agent work before first edit |
-|---|---:|---|
-| Natural-language description | 20–100 tokens | several grep/read rounds, retries |
-| Screenshot + description | image + 20–100 tokens | visual inference, then search |
-| DOM / widget-tree dump | 200–2,000+ tokens | parse, then search |
-| **wAIpoint reference** | **~10 tokens** | **one Read. done.** |
+| Targeting | Input tokens | Turns to done |
+|---|---:|---:|
+| Natural-language description | 321,048 | 6 |
+| **wAIpoint reference** | **191,363** | **3** |
+| **Difference** | **−129,685 (−40%)** | **half** |
+
+Read those absolutes with care: they include whatever the measuring machine's own
+Claude Code config loads, identically in both conditions. The delta is the number
+worth quoting, and it is UI-targeting cost only — not total coding tokens.
+Reproduce with `node benchmark/run.mjs` (it costs real API tokens and writes
+`benchmark/results.json`).
 
 ## Roadmap
 
-Vue · vanilla DOM · Android XML Views · Turbopack · React Native · SwiftUI ·
-semantic aliases for test selectors (`waypoint="pricing.buy"`) · MCP server ·
-browser extension
+Shipped: React/JSX · Vue · Svelte · Next (Turbopack + webpack) · Flutter ·
+Jetpack Compose.
+
+Planned here: vanilla DOM · semantic aliases for test selectors
+(`waypoint="pricing.buy"`).
+
+**Wanted, and a great place to contribute:** Android XML Views · React Native ·
+SwiftUI · browser extension. Each is a self-contained platform adapter — the
+overlay UX and the reference format are already settled, so a port is mostly
+"find the source location this platform already knows about and read it back".
+
+## Contributing
+
+Contributions are welcome, and the native platforms above are the most valuable
+ones. A port needs three things, and the existing packages are worked examples of
+each:
+
+1. **A source location** the platform records in debug builds — `packages/android`
+   reads Compose's `SourceInformation`, `packages/flutter` reads widget creation
+   locations, `packages/web` injects them at build time.
+2. **A hit test** from a pointer position to the innermost element that has one.
+3. **The same UX**: hover + **C** (and **C** again to cycle) where there is a
+   mouse, 500 ms long-press where there is touch, copy `Name @ file:line` to the
+   clipboard, confirm with a bubble that fades on its own. Debug builds only —
+   release builds must be untouched.
+
+Open an issue describing the platform before writing much code, so two people
+don't port the same one. Bug reports and doc fixes are just as welcome.
+
+Repo layout: `packages/web` (npm, `pnpm test`), `packages/flutter` (`flutter
+test`), `packages/android` (`./gradlew :waipoint-android:testDebugUnitTest`),
+`examples/*` for manual checks, `benchmark/` for the token numbers.
 
 ## Not in scope (v1)
 
