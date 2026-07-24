@@ -100,7 +100,8 @@ setContent { Waypoint { App() } }
 | Move the mouse | dismisses the bubble |
 | ↑/↓ while the bubble is shown | select parent / child element |
 | Esc | dismiss |
-| Ctrl/Cmd+Shift+W | toggle waypoint on/off |
+| Ctrl/Cmd+Shift+W or click the corner ribbon | toggle waypoint on/off |
+| Right-click the corner ribbon | hide/show the ribbon (hidden = invisible but still clickable; remembered per site) |
 
 ### Web (touch)
 

@@ -57,12 +57,33 @@ function init(): void {
       }
       .bubble.copied { color: #86efac; }
       .bubble .hint { color: #64748b; margin-left: 8px; font-size: 10px; }
+      .ribbon {
+        position: fixed; top: 14px; right: -34px; z-index: 2147483647;
+        transform: rotate(45deg); transform-origin: center;
+        pointer-events: auto; cursor: pointer; user-select: none;
+        font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        letter-spacing: 1px; color: #fff; background: #6366f1;
+        padding: 4px 36px; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+        transition: opacity 150ms ease, background 150ms ease;
+      }
+      .ribbon.off { background: #64748b; }
+      .ribbon.concealed { opacity: 0; } /* invisible but still clickable */
+      .notice {
+        position: fixed; top: 48px; right: 8px; z-index: 2147483647;
+        pointer-events: none; display: none;
+        font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #e2e8f0; background: #1e293b; border-radius: 6px; padding: 3px 8px;
+      }
     </style>
     <div class="outline"></div>
     <div class="bubble" role="button" tabindex="0"></div>
+    <div class="ribbon" title="waypoint — click: on/off, right-click: hide ribbon">WAYPOINT</div>
+    <div class="notice"></div>
   `
   const outlineEl = shadow.querySelector('.outline') as HTMLElement
   const bubbleEl = shadow.querySelector('.bubble') as HTMLElement
+  const ribbonEl = shadow.querySelector('.ribbon') as HTMLElement
+  const noticeEl = shadow.querySelector('.notice') as HTMLElement
   const mount = () => document.body.appendChild(host)
   if (document.body) mount()
   else document.addEventListener('DOMContentLoaded', mount)
@@ -195,6 +216,33 @@ function init(): void {
 
   const insideOverlay = (e: Event) => e.composedPath().includes(host)
 
+  // --- corner ribbon: click toggles waypoint, right-click hides the ribbon --
+  let noticeTimer = 0
+  const showNotice = (text: string) => {
+    noticeEl.textContent = text
+    noticeEl.style.display = 'block'
+    clearTimeout(noticeTimer)
+    noticeTimer = window.setTimeout(() => (noticeEl.style.display = 'none'), 900)
+  }
+
+  const setEnabled = (v: boolean) => {
+    enabled = v
+    if (!enabled) hideAll()
+    ribbonEl.classList.toggle('off', !enabled)
+    showNotice(enabled ? 'waypoint on' : 'waypoint off')
+  }
+
+  const RIBBON_KEY = 'waypoint-ribbon-concealed'
+  if (localStorage.getItem(RIBBON_KEY) === '1') ribbonEl.classList.add('concealed')
+
+  ribbonEl.addEventListener('click', () => setEnabled(!enabled))
+  ribbonEl.addEventListener('contextmenu', (e) => {
+    e.preventDefault()
+    const concealed = ribbonEl.classList.toggle('concealed')
+    localStorage.setItem(RIBBON_KEY, concealed ? '1' : '0')
+    showNotice(concealed ? 'ribbon hidden (still clickable)' : 'ribbon shown')
+  })
+
   // --- events (never intercept app events except while bubble is open) ----
   window.addEventListener(
     'pointerover',
@@ -282,8 +330,7 @@ function init(): void {
     const mod = e.metaKey || e.ctrlKey
     if (mod && e.shiftKey && (e.key === 'w' || e.key === 'W')) {
       e.preventDefault()
-      enabled = !enabled
-      if (!enabled) hideAll()
+      setEnabled(!enabled)
       return
     }
     if (!bubbleVisible) return
