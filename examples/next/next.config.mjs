@@ -1,4 +1,4 @@
-import { withWaypoint } from 'waypoint-ui/next'
+import { withWaypoint } from 'waipoint/next'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {}

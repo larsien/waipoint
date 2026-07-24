@@ -26,7 +26,7 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
-      waypoint-ui:
+      waipoint:
         specifier: workspace:*
         version: link:../../packages/web
 
@@ -54,7 +54,7 @@ importers:
       vite:
         specifier: ^6.0.0
         version: 6.4.3(@types/node@22.20.1)
-      waypoint-ui:
+      waipoint:
         specifier: workspace:*
         version: link:../../packages/web
 

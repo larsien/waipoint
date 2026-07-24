@@ -1,6 +1,8 @@
-# Waypoint
+# wAIpoint
 
 > **Your tokens are precious. Point, don't describe.**
+
+*Package id: `waipoint` (npm) — brand styled **wAIpoint**.*
 
 Point at a UI element in your running app. Get `Name @ file:line` on your
 clipboard. Paste it to your AI coding agent. Done — no screenshots, no DOM
@@ -13,7 +15,7 @@ hover + press C  →  ┌──────────────────�
 paste to AI      →  agent opens the exact file at the exact line. One tool call.
 ```
 
-Other inspectors copy context. Waypoint replaces it with a reference.
+Other inspectors copy context. wAIpoint replaces it with a reference.
 
 - **Zero code changes** — references are injected at build time (dev only)
 - **Debug/dev builds only** by default; release builds are untouched (opt-in `force` exists, paths are always project-relative)
@@ -22,7 +24,7 @@ Other inspectors copy context. Waypoint replaces it with a reference.
 ## Quick start
 
 ```bash
-npx waypoint-ui init   # detects your project, installs, adds the Claude Code skill
+npx waipoint init   # detects your project, installs, adds the Claude Code skill
 ```
 
 Or manually:
@@ -30,12 +32,12 @@ Or manually:
 ### Vite + React (or any JSX)
 
 ```bash
-pnpm add -D waypoint-ui
+pnpm add -D waipoint
 ```
 
 ```ts
 // vite.config.ts — waypoint() must come BEFORE react()
-import waypoint from 'waypoint-ui/vite'
+import waypoint from 'waipoint/vite'
 export default defineConfig({
   plugins: [waypoint(), react()],
 })
@@ -45,7 +47,7 @@ export default defineConfig({
 
 ```js
 // next.config.mjs
-import { withWaypoint } from 'waypoint-ui/next'
+import { withWaypoint } from 'waipoint/next'
 export default withWaypoint(nextConfig)
 ```
 
@@ -144,7 +146,7 @@ hypotheses — the benchmark in `benchmark/` measures real numbers with
 | Natural-language description | 20–100 tokens | several grep/read rounds, retries |
 | Screenshot + description | image + 20–100 tokens | visual inference, then search |
 | DOM / widget-tree dump | 200–2,000+ tokens | parse, then search |
-| **Waypoint reference** | **~10 tokens** | **one Read. done.** |
+| **wAIpoint reference** | **~10 tokens** | **one Read. done.** |
 
 ## Roadmap
 

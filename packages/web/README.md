@@ -1,4 +1,4 @@
-# waypoint-ui
+# waipoint
 
 > Your tokens are precious. Point, don't describe.
 
@@ -8,22 +8,22 @@ one tool call. No screenshots, no DOM dumps. (Touch: long-press, then tap the
 bubble. Copy key configurable via `waypoint({ copyKey: 'x' })`.)
 
 ```bash
-npx waypoint-ui init
+npx waipoint init
 ```
 
 ```ts
 // vite.config.ts — waypoint() BEFORE react()
-import waypoint from 'waypoint-ui/vite'
+import waypoint from 'waipoint/vite'
 export default defineConfig({ plugins: [waypoint(), react()] })
 ```
 
 ```js
 // next.config.mjs (webpack dev; Turbopack unsupported)
-import { withWaypoint } from 'waypoint-ui/next'
+import { withWaypoint } from 'waipoint/next'
 export default withWaypoint(nextConfig)
 ```
 
 Svelte + Vite works out of the box (no transform needed). Dev-server only by
 default; production builds are untouched.
 
-Full docs: https://github.com/waypoint-ui/waypoint
+Full docs: https://github.com/waipoint/waypoint

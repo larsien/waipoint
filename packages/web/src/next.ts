@@ -19,8 +19,8 @@ export function withWaypoint(nextConfig: any = {}, options?: WaypointOptions) {
             const entries = typeof origEntry === 'function' ? await origEntry() : origEntry
             for (const key of ['main-app', 'main']) {
               const e = entries[key]
-              if (e && !e.includes('waypoint-ui/overlay')) {
-                entries[key] = ['waypoint-ui/overlay', ...(Array.isArray(e) ? e : [e])]
+              if (e && !e.includes('waipoint/overlay')) {
+                entries[key] = ['waipoint/overlay', ...(Array.isArray(e) ? e : [e])]
               }
             }
             return entries

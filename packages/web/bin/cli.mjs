@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// waypoint-ui CLI — `npx waypoint-ui init` / `npx waypoint-ui doctor`
+// waipoint CLI — `npx waipoint init` / `npx waipoint doctor`
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -36,10 +36,10 @@ function pm() {
 
 function installSkill() {
   const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'skill', 'SKILL.md')
-  const destDir = path.join(cwd, '.claude', 'skills', 'waypoint-ui')
+  const destDir = path.join(cwd, '.claude', 'skills', 'waipoint')
   fs.mkdirSync(destDir, { recursive: true })
   fs.copyFileSync(src, path.join(destDir, 'SKILL.md'))
-  ok('installed Claude Code skill → .claude/skills/waypoint-ui/SKILL.md')
+  ok('installed Claude Code skill → .claude/skills/waipoint/SKILL.md')
 }
 
 function run(command) {
@@ -51,7 +51,7 @@ const SNIPPETS = {
   vite: `
 Add to vite.config.ts (waypoint() must come BEFORE react()):
 
-  import waypoint from 'waypoint-ui/vite'
+  import waypoint from 'waipoint/vite'
 
   export default defineConfig({
     plugins: [waypoint(), react()],
@@ -60,7 +60,7 @@ Add to vite.config.ts (waypoint() must come BEFORE react()):
   next: `
 Wrap next.config.js:
 
-  import { withWaypoint } from 'waypoint-ui/next'
+  import { withWaypoint } from 'waipoint/next'
 
   export default withWaypoint(nextConfig)
 
@@ -76,8 +76,8 @@ Wrap your app root (lib/main.dart):
   android: `
 Add to app/build.gradle.kts:
 
-  debugImplementation("io.github.waypoint-ui:waypoint-android:0.1.0")
-  releaseImplementation("io.github.waypoint-ui:waypoint-android-noop:0.1.0")
+  debugImplementation("io.github.waipoint:waypoint-android:0.1.0")
+  releaseImplementation("io.github.waipoint:waypoint-android-noop:0.1.0")
 
 Wrap your root composable:
 
@@ -94,14 +94,14 @@ function init() {
   log(`Waypoint init — detected: ${kind}\n`)
   if (kind === 'vite' || kind === 'next' || kind === 'web') {
     try {
-      run(`${pm()} add -D waypoint-ui`)
+      run(`${pm()} add -D waipoint`)
     } catch {
-      warn(`install failed — run \`${pm()} add -D waypoint-ui\` manually`)
+      warn(`install failed — run \`${pm()} add -D waipoint\` manually`)
       if (pm() === 'bun') {
         log('  hint: bun blocks freshly published packages (minimum-release-age).')
-        log('  To allow waypoint-ui now, add to bunfig.toml:')
+        log('  To allow waipoint now, add to bunfig.toml:')
         log('    [install]')
-        log('    minimumReleaseAgeExcludes = ["waypoint-ui"]')
+        log('    minimumReleaseAgeExcludes = ["waipoint"]')
       }
     }
     log(SNIPPETS[kind === 'web' ? 'vite' : kind])
@@ -128,7 +128,7 @@ function doctor() {
   if (kind === 'vite' || kind === 'next' || kind === 'web') {
     const pkg = JSON.parse(read('package.json'))
     const deps = { ...pkg.dependencies, ...pkg.devDependencies }
-    check(!!deps['waypoint-ui'], 'waypoint-ui installed', 'waypoint-ui not in package.json')
+    check(!!deps['waipoint'], 'waipoint installed', 'waipoint not in package.json')
     const viteCfg =
       read('vite.config.ts') || read('vite.config.js') || read('vite.config.mts')
     const nextCfg =
@@ -151,7 +151,7 @@ function doctor() {
     const gradle = read('app/build.gradle.kts') || read('app/build.gradle')
     check(gradle.includes('waypoint-android'), 'waypoint-android in gradle', 'waypoint-android not in app gradle file')
   }
-  check(exists('.claude/skills/waypoint-ui/SKILL.md'), 'Claude Code skill installed', 'skill missing — run: npx waypoint-ui init')
+  check(exists('.claude/skills/waipoint/SKILL.md'), 'Claude Code skill installed', 'skill missing — run: npx waipoint init')
   log(fail ? `\n${fail} issue(s) found.` : '\nAll good.')
   process.exit(fail ? 1 : 0)
 }
@@ -159,8 +159,8 @@ function doctor() {
 if (cmd === 'init') init()
 else if (cmd === 'doctor') doctor()
 else {
-  log('waypoint-ui — Your tokens are precious. Point, don\'t describe.\n')
+  log('waipoint — Your tokens are precious. Point, don\'t describe.\n')
   log('Usage:')
-  log('  npx waypoint-ui init     set up waypoint in this project (+ Claude Code skill)')
-  log('  npx waypoint-ui doctor   verify the setup')
+  log('  npx waipoint init     set up waypoint in this project (+ Claude Code skill)')
+  log('  npx waipoint doctor   verify the setup')
 }

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import waypoint from 'waypoint-ui/vite'
+import waypoint from 'waipoint/vite'
 
 export default defineConfig({
   // waypoint() must come before react() — both are `enforce: 'pre'` and

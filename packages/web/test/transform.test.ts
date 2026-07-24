@@ -97,7 +97,7 @@ describe('plugin guards', () => {
     process.env.NODE_ENV = 'development'
     try {
       const out = await hooks.transform('export const A = () => <div />', '/a/App.tsx')
-      expect(out.code.trimEnd().endsWith('import "waypoint-ui/overlay";')).toBe(true)
+      expect(out.code.trimEnd().endsWith('import "waipoint/overlay";')).toBe(true)
     } finally {
       process.env.NODE_ENV = prev
     }

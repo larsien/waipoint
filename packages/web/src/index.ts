@@ -22,7 +22,7 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
   const root = options.root ?? process.cwd()
   const force = options.force ?? false
   return {
-    name: 'waypoint-ui',
+    name: 'waipoint',
     enforce: 'pre' as const,
     transformInclude(id: string) {
       return /\.[jt]sx($|\?)/.test(id) && !id.includes('node_modules')
@@ -32,7 +32,7 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
       if (!warnedOrder && /\$RefreshReg\$|jsxDEV\(/.test(code)) {
         warnedOrder = true
         console.warn(
-          '[waypoint-ui] another JSX plugin ran first — line numbers will be wrong. ' +
+          '[waipoint] another JSX plugin ran first — line numbers will be wrong. ' +
             'Put waypoint() BEFORE react() in your vite plugins array.',
         )
       }
@@ -41,7 +41,7 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
       return {
         // appended (not prepended) so babel's sourcemap line numbers stay valid;
         // ESM imports are hoisted, and the overlay module self-guards + dedupes
-        code: `${result.code}\nimport "waypoint-ui/overlay";`,
+        code: `${result.code}\nimport "waipoint/overlay";`,
         map: result.map,
       }
     },
@@ -61,7 +61,7 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
             // /@id/ form so the browser can resolve it even when the HTML is
             // SSR-generated and bypasses Vite's bare-import rewriting
             // (TanStack Start, SvelteKit, etc.)
-            children: `${optsSnippet}import "/@id/waypoint-ui/overlay"`,
+            children: `${optsSnippet}import "/@id/waipoint/overlay"`,
             injectTo: 'body' as const,
           },
         ]

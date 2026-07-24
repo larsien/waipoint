@@ -1,5 +1,5 @@
 ---
-name: waypoint-ui
+name: waipoint
 description: Use when the user pastes a waypoint reference like `Name @ path/file.tsx:123` (component @ file:line) — open the source directly without searching. Also use to set up Waypoint in a project.
 ---
 
@@ -26,16 +26,16 @@ you create is automatically addressable on the next dev-server refresh.
 
 ## Setup ("add waypoint", "waypoint 설정")
 
-Fastest: `npx waypoint-ui init` (auto-detects the project type).
+Fastest: `npx waipoint init` (auto-detects the project type).
 
 Manual:
-- **Vite**: `pnpm add -D waypoint-ui`, then in `vite.config.ts` add `waypoint()`
+- **Vite**: `pnpm add -D waipoint`, then in `vite.config.ts` add `waypoint()`
   **before** `react()` in the plugins array (both run in the pre phase; wrong
   order shifts line numbers): `plugins: [waypoint(), react()]` with
-  `import waypoint from 'waypoint-ui/vite'`.
-- **Next.js**: `pnpm add -D waypoint-ui`, wrap the config:
+  `import waypoint from 'waipoint/vite'`.
+- **Next.js**: `pnpm add -D waipoint`, wrap the config:
   `export default withWaypoint(nextConfig)` with
-  `import { withWaypoint } from 'waypoint-ui/next'`. Dev must use webpack, not
+  `import { withWaypoint } from 'waipoint/next'`. Dev must use webpack, not
   Turbopack.
 - **Svelte + Vite**: same as Vite; no extra config — Svelte dev mode already
   attaches source locations.
@@ -43,8 +43,8 @@ Manual:
   `runApp(WaypointOverlay(child: MyApp()))`. Debug builds only; release builds
   return the child untouched.
 - **Android Compose**: in gradle:
-  `debugImplementation("io.github.waypoint-ui:waypoint-android:<ver>")` and
-  `releaseImplementation("io.github.waypoint-ui:waypoint-android-noop:<ver>")`,
+  `debugImplementation("io.github.waipoint:waypoint-android:<ver>")` and
+  `releaseImplementation("io.github.waipoint:waypoint-android-noop:<ver>")`,
   then wrap the root composable: `setContent { Waypoint { App() } }`.
 
 Waypoint is dev/debug-only by default. Never enable `force` in production
