@@ -35,8 +35,11 @@ Manual:
   `import waypoint from 'waipoint/vite'`.
 - **Next.js**: `pnpm add -D waipoint`, wrap the config:
   `export default withWaypoint(nextConfig)` with
-  `import { withWaypoint } from 'waipoint/next'`. Dev must use webpack, not
-  Turbopack.
+  `import { withWaypoint } from 'waipoint/next'`. Works under Turbopack and
+  webpack; under Turbopack the overlay loads from `instrumentation-client.ts`,
+  which `npx waipoint init` writes.
+- **Vue + Vite**: same as Vite (`plugins: [waypoint(), vue()]`); SFC templates
+  are parsed with the project's own `vue/compiler-sfc`.
 - **Svelte + Vite**: same as Vite; no extra config — Svelte dev mode already
   attaches source locations.
 - **Flutter**: `flutter pub add waipoint`, then wrap the app root:

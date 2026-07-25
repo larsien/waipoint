@@ -2,7 +2,11 @@
 
 > **토큰은 비싸다. 설명하지 말고 가리켜라.**
 
-*패키지 id: `waipoint` (npm, pub.dev) — 브랜드 표기는 **wAIpoint**.*
+[![npm](https://img.shields.io/npm/v/waipoint)](https://www.npmjs.com/package/waipoint)
+[![license](https://img.shields.io/npm/l/waipoint)](LICENSE)
+
+*패키지 id: `waipoint` — 브랜드 표기는 **wAIpoint**. npm은 배포 완료, Flutter·Compose는
+pub.dev·Maven Central 배포 전까지 소스에서 설치.*
 *[English](README.md)*
 
 실행 중인 앱에서 UI 요소를 가리키면 `Name @ file:line`이 클립보드에 담긴다.
@@ -94,10 +98,11 @@ runApp(WaypointOverlay(child: MyApp()));  // 디버그 빌드 전용, 릴리스�
 
 ### Android (Jetpack Compose)
 
-아직 Maven Central 미배포. 배포 설정은 돼 있고
+아직 Maven Central 미배포. 배포 설정은 돼 있으므로
 (`io.github.larsien:waipoint-android`), 첫 릴리스 전까지는 `packages/android`에서
-빌드해 쓴다 (`./gradlew publishToMavenLocal`, 또는 프로젝트 직접 의존). 릴리스
-빌드용 no-op 아티팩트가 따로 있다:
+`./gradlew publishToMavenLocal`로 로컬 Maven 캐시에 설치하고 저장소에
+`mavenLocal()`을 추가하거나, 프로젝트를 직접 의존한다. 릴리스 빌드용 no-op
+아티팩트가 따로 있다:
 
 ```kotlin
 // build.gradle.kts

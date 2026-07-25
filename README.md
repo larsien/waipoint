@@ -2,7 +2,11 @@
 
 > **Your tokens are precious. Point, don't describe.**
 
-*Package id: `waipoint` (npm, pub.dev) — brand styled **wAIpoint**.*
+[![npm](https://img.shields.io/npm/v/waipoint)](https://www.npmjs.com/package/waipoint)
+[![license](https://img.shields.io/npm/l/waipoint)](LICENSE)
+
+*Package id: `waipoint` — brand styled **wAIpoint**. On npm today; Flutter and
+Compose install from source until pub.dev and Maven Central land.*
 *[한국어 문서](README.ko.md)*
 
 Point at a UI element in your running app. Get `Name @ file:line` on your
@@ -99,10 +103,11 @@ Long-press any widget for 500ms — the reference is copied instantly and a
 
 ### Android (Jetpack Compose)
 
-Not on Maven Central yet — publishing is wired up
-(`io.github.larsien:waipoint-android`), but until the first release, build from
-`packages/android` (`./gradlew publishToMavenLocal`, or depend on the projects
-directly). There is a separate no-op artifact for release builds:
+Not on Maven Central yet — publishing is configured
+(`io.github.larsien:waipoint-android`), so until the first release, install to
+your local Maven cache with `./gradlew publishToMavenLocal` in
+`packages/android` and add `mavenLocal()` to your repositories, or depend on the
+projects directly. There is a separate no-op artifact for release builds:
 
 ```kotlin
 // build.gradle.kts
