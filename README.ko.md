@@ -109,6 +109,38 @@ releaseImplementation(project(":waipoint-android-noop"))
 setContent { Waypoint { App() } }
 ```
 
+## 제거하기
+
+wAIpoint가 추가한 것 중 소스에 남는 건 없다. `data-wp` 속성은 빌드 중에 주입될
+뿐 파일로 기록되지 않는다. 제거 = 설치 과정을 되돌리기.
+
+### 웹
+
+```bash
+pnpm remove waipoint
+rm -rf .claude/skills/waipoint
+rm -f instrumentation-client.ts src/instrumentation-client.ts   # waipoint init이 만든 경우만
+```
+
+그다음 Vite plugins 배열에서 `waypoint()`를 빼거나, Next 설정의 래퍼를 풀면 된다
+(`export default nextConfig`). 원래 쓰던 `instrumentation-client` 파일이 있었다면
+파일째 지우지 말고 `import 'waipoint/overlay'` 줄만 지운다.
+
+오버레이가 사이트별로 기억하는 값은 하나, 코너 리본 숨김 여부다. 콘솔에서
+`localStorage.removeItem('waypoint-ribbon-concealed')`로 지우거나, 그냥 둬도 된다
+— 패키지가 사라지면 아무 영향 없다.
+
+### Flutter
+
+`pubspec.yaml`에서 `waipoint` 항목 삭제, 앱 루트에서 import와
+`WaypointOverlay(...)` 래퍼 제거, `flutter pub get`.
+
+### Android (Compose)
+
+`app/build.gradle.kts`에서 의존성 두 줄 삭제, 루트 컴포저블 래퍼 해제
+(`setContent { App() }`). 로컬 Maven 캐시에 설치했다면
+`rm -rf ~/.m2/repository/io/github/larsien`로 정리.
+
 ## 사용법
 
 ### 웹 (데스크탑)

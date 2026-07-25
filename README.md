@@ -114,6 +114,38 @@ releaseImplementation(project(":waipoint-android-noop"))
 setContent { Waypoint { App() } }
 ```
 
+## Removing it
+
+Nothing wAIpoint adds survives in your source: `data-wp` attributes are injected
+during the build, never written to disk. Removal is undoing the setup.
+
+### Web
+
+```bash
+pnpm remove waipoint
+rm -rf .claude/skills/waipoint
+rm -f instrumentation-client.ts src/instrumentation-client.ts   # only if `waipoint init` wrote it
+```
+
+Then drop `waypoint()` from your Vite plugins array, or unwrap the Next config
+(`export default nextConfig`). If you had an `instrumentation-client` file of your
+own, delete just the `import 'waipoint/overlay'` line instead of the file.
+
+The overlay remembers one thing per site, whether the corner ribbon is hidden.
+Clear it with `localStorage.removeItem('waypoint-ribbon-concealed')` in the
+console, or leave it — it is inert once the package is gone.
+
+### Flutter
+
+Remove the `waipoint` entry from `pubspec.yaml`, delete the import and the
+`WaypointOverlay(...)` wrapper from your app root, then `flutter pub get`.
+
+### Android (Compose)
+
+Remove both dependency lines from `app/build.gradle.kts` and unwrap the root
+composable (`setContent { App() }`). If you installed to the local Maven cache,
+`rm -rf ~/.m2/repository/io/github/larsien` clears it.
+
 ## Usage
 
 ### Web (desktop)
