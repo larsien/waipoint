@@ -2,9 +2,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:waipoint/src/waypoint_bubble.dart';
-import 'package:waipoint/src/waypoint_locator.dart';
-import 'package:waipoint/src/waypoint_ref.dart';
+import 'package:waipoint/src/waipoint_bubble.dart';
+import 'package:waipoint/src/waipoint_locator.dart';
+import 'package:waipoint/src/waipoint_ref.dart';
 import 'package:waipoint/waipoint.dart';
 
 Map<String, Object?> _node({
@@ -25,9 +25,9 @@ Map<String, Object?> _node({
 }
 
 void main() {
-  group('WaypointRef', () {
+  group('WaipointRef', () {
     test('formats as `Name @ path:line`', () {
-      const WaypointRef ref = WaypointRef(
+      const WaipointRef ref = WaipointRef(
         name: 'PricingCard',
         path: 'src/pricing_card.dart',
         line: 12,
@@ -38,7 +38,7 @@ void main() {
 
   group('parseInspectorNode', () {
     test('relativizes a file URI against lib/', () {
-      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+      final WaipointRef? ref = WaipointLocator.parseInspectorNode(_node(
         description: 'PricingCard',
         file: 'file:///Users/me/app/lib/src/pricing_card.dart',
         line: 12,
@@ -52,7 +52,7 @@ void main() {
     });
 
     test('uses the last lib/ when the path contains several', () {
-      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+      final WaipointRef? ref = WaipointLocator.parseInspectorNode(_node(
         description: 'Button',
         file: 'file:///home/lib/dev/app/lib/ui/button.dart',
         line: 3,
@@ -61,7 +61,7 @@ void main() {
     });
 
     test('handles a percent-encoded path', () {
-      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+      final WaipointRef? ref = WaipointLocator.parseInspectorNode(_node(
         description: 'Card',
         file: 'file:///Users/me/My%20App/lib/card.dart',
         line: 7,
@@ -70,7 +70,7 @@ void main() {
     });
 
     test('falls back to the last two segments outside lib/', () {
-      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+      final WaipointRef? ref = WaipointLocator.parseInspectorNode(_node(
         description: 'Harness',
         file: 'file:///Users/me/app/test/widget/harness.dart',
         line: 9,
@@ -79,7 +79,7 @@ void main() {
     });
 
     test('strips the key suffix from a widget description', () {
-      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+      final WaipointRef? ref = WaipointLocator.parseInspectorNode(_node(
         description: "PricingCard-[<'pro'>]",
         file: 'file:///Users/me/app/lib/pricing_card.dart',
         line: 4,
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('prefers creationLocation.name over description', () {
-      final WaypointRef? ref = WaypointLocator.parseInspectorNode(_node(
+      final WaipointRef? ref = WaipointLocator.parseInspectorNode(_node(
         description: "PricingCard-[<'pro'>]",
         name: 'PricingCard',
         file: 'file:///Users/me/app/lib/pricing_card.dart',
@@ -98,7 +98,7 @@ void main() {
     });
 
     test('accepts a node under the libRoot anchor', () {
-      final WaypointRef? ref = WaypointLocator.parseInspectorNode(
+      final WaipointRef? ref = WaipointLocator.parseInspectorNode(
         _node(
           description: 'PricingCard',
           file: 'file:///Users/me/app/lib/src/pricing_card.dart',
@@ -111,7 +111,7 @@ void main() {
 
     test('rejects a node outside the libRoot anchor', () {
       expect(
-        WaypointLocator.parseInspectorNode(
+        WaipointLocator.parseInspectorNode(
           _node(
             description: 'Padding',
             file: 'file:///sdk/flutter/packages/flutter/lib/src/widgets/basic.dart',
@@ -125,7 +125,7 @@ void main() {
 
     test('without an anchor, still rejects framework and pub-cache roots', () {
       expect(
-        WaypointLocator.parseInspectorNode(_node(
+        WaipointLocator.parseInspectorNode(_node(
           description: 'Padding',
           file: 'file:///sdk/flutter/packages/flutter/lib/src/widgets/basic.dart',
           line: 99,
@@ -133,7 +133,7 @@ void main() {
         isNull,
       );
       expect(
-        WaypointLocator.parseInspectorNode(_node(
+        WaipointLocator.parseInspectorNode(_node(
           description: 'Consumer',
           file: 'file:///Users/me/.pub-cache/hosted/pub.dev/provider-6.1.2/lib/src/consumer.dart',
           line: 10,
@@ -144,7 +144,7 @@ void main() {
 
     test('returns null when creationLocation is absent', () {
       expect(
-        WaypointLocator.parseInspectorNode(<String, Object?>{
+        WaipointLocator.parseInspectorNode(<String, Object?>{
           'description': 'Text',
         }),
         isNull,
@@ -153,7 +153,7 @@ void main() {
 
     test('returns null on a malformed creationLocation', () {
       expect(
-        WaypointLocator.parseInspectorNode(<String, Object?>{
+        WaipointLocator.parseInspectorNode(<String, Object?>{
           'description': 'Text',
           'creationLocation': <String, Object?>{'file': 42, 'line': 'nope'},
         }),
@@ -162,7 +162,7 @@ void main() {
     });
   });
 
-  group('WaypointLocator.locate', () {
+  group('WaipointLocator.locate', () {
     testWidgets('resolves the local widget under the given point',
         (WidgetTester tester) async {
       await tester.pumpWidget(const _Harness());
@@ -171,7 +171,7 @@ void main() {
           tester.renderObject(find.byType(_Harness));
       final Offset target = tester.getCenter(find.byType(_Target));
 
-      final WaypointRef? ref = WaypointLocator.locate(target, root);
+      final WaipointRef? ref = WaipointLocator.locate(target, root);
 
       if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
         // The test harness was compiled without --track-widget-creation.
@@ -183,7 +183,7 @@ void main() {
       // This file lives in test/, not lib/, so the two-segment fallback
       // applies. On the VM the URI keeps the test/ directory; Flutter Web
       // (org-dartlang-app scheme) flattens it to the bare filename.
-      expect(ref!.path, endsWith('waypoint_locator_test.dart'));
+      expect(ref!.path, endsWith('waipoint_locator_test.dart'));
       expect(ref.path, isNot(startsWith('/')));
       expect(ref.line, greaterThan(0));
       // Resolution stops at the *deepest widget written in the developer's own
@@ -201,9 +201,9 @@ void main() {
       }
       final RenderObject root = tester.renderObject(find.byType(_TwoTargets));
 
-      final WaypointRef? top = WaypointLocator.locate(
+      final WaipointRef? top = WaipointLocator.locate(
           tester.getCenter(find.byKey(const ValueKey<String>('top'))), root);
-      final WaypointRef? bottom = WaypointLocator.locate(
+      final WaipointRef? bottom = WaipointLocator.locate(
           tester.getCenter(find.byKey(const ValueKey<String>('bottom'))), root);
 
       expect(top, isNotNull);
@@ -216,19 +216,19 @@ void main() {
         (WidgetTester tester) async {
       await tester.pumpWidget(const _Harness());
       final RenderObject root = tester.renderObject(find.byType(_Harness));
-      expect(WaypointLocator.locate(const Offset(-100, -100), root), isNull);
+      expect(WaipointLocator.locate(const Offset(-100, -100), root), isNull);
     });
   });
 
-  group('WaypointOverlay', () {
+  group('WaipointOverlay', () {
     testWidgets('renders its child untouched', (WidgetTester tester) async {
-      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      await tester.pumpWidget(const WaipointOverlay(child: _Harness()));
       expect(find.byType(_Target), findsOneWidget);
     });
 
     testWidgets('long-press shows a bubble, tap outside dismisses it',
         (WidgetTester tester) async {
-      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      await tester.pumpWidget(const WaipointOverlay(child: _Harness()));
 
       final Offset target = tester.getCenter(find.byType(_Target));
       final TestGesture gesture = await tester.startGesture(target);
@@ -246,7 +246,7 @@ void main() {
 
     testWidgets('a drag past the touch slop does not trigger the bubble',
         (WidgetTester tester) async {
-      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      await tester.pumpWidget(const WaipointOverlay(child: _Harness()));
 
       final Offset target = tester.getCenter(find.byType(_Target));
       final TestGesture gesture = await tester.startGesture(target);
@@ -274,7 +274,7 @@ void main() {
       addTearDown(() => tester.binding.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, null));
 
-      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      await tester.pumpWidget(const WaipointOverlay(child: _Harness()));
 
       final Offset target = tester.getCenter(find.byType(_Target));
       final TestGesture gesture = await tester.startGesture(target);
@@ -303,7 +303,7 @@ void main() {
         const Offset(1, 400),
         Offset(screen.width - 1, screen.height - 1),
       ]) {
-        await tester.pumpWidget(const WaypointOverlay(child: _FullBleed()));
+        await tester.pumpWidget(const WaipointOverlay(child: _FullBleed()));
         final TestGesture gesture = await tester.startGesture(corner);
         await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
         await gesture.up();
@@ -328,16 +328,16 @@ void main() {
         (WidgetTester tester) async {
       int taps = 0;
       await tester.pumpWidget(
-        WaypointOverlay(child: _Harness(onTap: () => taps++)),
+        WaipointOverlay(child: _Harness(onTap: () => taps++)),
       );
       await tester.tap(find.byType(_Target));
       await tester.pump();
       expect(taps, 1);
     });
 
-    testWidgets('double-tapping the banner corner toggles waypoint',
+    testWidgets('double-tapping the banner corner toggles waipoint',
         (WidgetTester tester) async {
-      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      await tester.pumpWidget(const WaipointOverlay(child: _Harness()));
       if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
         return;
       }
@@ -350,7 +350,7 @@ void main() {
         await tester.tapAt(corner);
         await tester.pump(const Duration(milliseconds: 80));
         await tester.tapAt(corner);
-        // Let the "waypoint on/off" notice appear and expire.
+        // Let the "waipoint on/off" notice appear and expire.
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
       }
@@ -373,7 +373,7 @@ void main() {
     });
   });
 
-  group('WaypointOverlay desktop (mouse + keyboard)', () {
+  group('WaipointOverlay desktop (mouse + keyboard)', () {
     // The indigo hover/cycle outline.
     final Finder outline = find.byWidgetPredicate((Widget w) =>
         w is DecoratedBox &&
@@ -410,7 +410,7 @@ void main() {
     testWidgets('hover outlines the widget without copying anything',
         (WidgetTester tester) async {
       final List<String> copied = _mockClipboard(tester);
-      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      await tester.pumpWidget(const WaipointOverlay(child: _Harness()));
 
       expect(outline, findsNothing);
       await _hover(tester, tester.getCenter(find.byType(_Target)));
@@ -424,7 +424,7 @@ void main() {
     testWidgets('C resolves and copies the hovered widget',
         (WidgetTester tester) async {
       final List<String> copied = _mockClipboard(tester);
-      await tester.pumpWidget(const WaypointOverlay(child: _Harness()));
+      await tester.pumpWidget(const WaipointOverlay(child: _Harness()));
       if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
         return;
       }
@@ -438,7 +438,7 @@ void main() {
       expect(find.text('✓ Copied'), findsOneWidget);
       // Desktop copy shows no full-screen dismiss barrier over the app.
       expect(
-        tester.widget<WaypointBubble>(find.byType(WaypointBubble)).barrier,
+        tester.widget<WaipointBubble>(find.byType(WaipointBubble)).barrier,
         isFalse,
       );
     });
@@ -446,7 +446,7 @@ void main() {
     testWidgets('pressing C again cycles to the widget stacked underneath',
         (WidgetTester tester) async {
       final List<String> copied = _mockClipboard(tester);
-      await tester.pumpWidget(const WaypointOverlay(child: _Stacked()));
+      await tester.pumpWidget(const WaipointOverlay(child: _Stacked()));
       if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
         return;
       }
@@ -472,7 +472,7 @@ void main() {
       final TextEditingController controller = TextEditingController();
       addTearDown(controller.dispose);
 
-      await tester.pumpWidget(WaypointOverlay(
+      await tester.pumpWidget(WaipointOverlay(
         child: _EditableHarness(focusNode: node, controller: controller),
       ));
       if (!WidgetInspectorService.instance.isWidgetCreationTracked()) {
@@ -481,7 +481,7 @@ void main() {
 
       await _hover(tester, tester.getCenter(find.byType(EditableText)));
 
-      // Focused: C types into the field, so Waypoint must not hijack it.
+      // Focused: C types into the field, so Waipoint must not hijack it.
       node.requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.keyC);

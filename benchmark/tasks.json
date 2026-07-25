@@ -2,35 +2,35 @@
   {
     "id": "button-label",
     "edit": "Change the 'Choose Free' button label to 'Start Free'",
-    "waypoint": "PricingCard @ src/components/PricingCard.tsx:6",
+    "waipoint": "PricingCard @ src/components/PricingCard.tsx:6",
     "natural": "In the pricing area there are two cards side by side; in the left one (the free plan) there's a button at the bottom — change its label to 'Start Free'",
     "expectFile": "src/components/PricingCard.tsx"
   },
   {
     "id": "price-size",
     "edit": "Make the price text smaller (fontSize 18)",
-    "waypoint": "PricingCard @ src/components/PricingCard.tsx:5",
+    "waipoint": "PricingCard @ src/components/PricingCard.tsx:5",
     "natural": "The dollar amount shown big in each pricing card, below the plan name — make that text smaller, fontSize 18",
     "expectFile": "src/components/PricingCard.tsx"
   },
   {
     "id": "tagline",
     "edit": "Change the italic tagline to bold",
-    "waypoint": "Header @ src/components/Header.tsx:5",
+    "waipoint": "Header @ src/components/Header.tsx:5",
     "natural": "At the top of the page under the big wAIpoint title there's an italic sentence about tokens — make it bold instead of italic",
     "expectFile": "src/components/Header.tsx"
   },
   {
     "id": "card-radius",
     "edit": "Increase the card border radius to 16",
-    "waypoint": "PricingCard @ src/components/PricingCard.tsx:3",
+    "waipoint": "PricingCard @ src/components/PricingCard.tsx:3",
     "natural": "The rounded boxes that each pricing plan sits in — make their corners rounder, radius 16",
     "expectFile": "src/components/PricingCard.tsx"
   },
   {
     "id": "intro-copy",
     "edit": "Shorten the instruction paragraph to one sentence",
-    "waypoint": "App @ src/App.tsx:8",
+    "waipoint": "App @ src/App.tsx:8",
     "natural": "The explainer paragraph between the header and the pricing cards, the one that talks about hovering 500ms — shorten it to one sentence",
     "expectFile": "src/App.tsx"
   }

@@ -8,27 +8,27 @@ one tool call. No screenshots, no DOM dumps.
 
 Press **C** again without moving to cycle through overlapping elements. On touch,
 long-press 500 ms and tap the bubble. The copy key is configurable:
-`waypoint({ copyKey: 'x' })`.
+`waipoint({ copyKey: 'x' })`.
 
 ```bash
 npx waipoint init
 ```
 
 ```ts
-// vite.config.ts — with React, waypoint() must come BEFORE react()
-import waypoint from 'waipoint/vite'
-export default defineConfig({ plugins: [waypoint(), react()] })
+// vite.config.ts — with React, waipoint() must come BEFORE react()
+import waipoint from 'waipoint/vite'
+export default defineConfig({ plugins: [waipoint(), react()] })
 ```
 
 ```ts
 // vite.config.ts — Vue
-export default defineConfig({ plugins: [waypoint(), vue()] })
+export default defineConfig({ plugins: [waipoint(), vue()] })
 ```
 
 ```js
 // next.config.mjs — works under Turbopack and webpack
-import { withWaypoint } from 'waipoint/next'
-export default withWaypoint(nextConfig)
+import { withWaipoint } from 'waipoint/next'
+export default withWaipoint(nextConfig)
 ```
 
 Under Turbopack the overlay loads from `instrumentation-client.ts`, which

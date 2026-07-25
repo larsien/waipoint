@@ -5,8 +5,8 @@ import 'package:waipoint/waipoint.dart';
 //
 // In a debug build, long-press any widget below for 500ms. A bubble appears
 // with something like `PricingCard @ src/pricing_card.dart:12`; tap it to copy.
-// In a release build WaypointOverlay returns its child unchanged.
-void main() => runApp(const WaypointOverlay(child: DemoApp()));
+// In a release build WaipointOverlay returns its child unchanged.
+void main() => runApp(const WaipointOverlay(child: DemoApp()));
 
 class DemoApp extends StatelessWidget {
   const DemoApp({super.key});

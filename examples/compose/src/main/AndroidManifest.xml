@@ -3,9 +3,9 @@
 
     <application
         android:allowBackup="false"
-        android:label="Waypoint Demo"
+        android:label="wAIpoint Demo"
         android:supportsRtl="true"
-        android:theme="@style/Theme.WaypointDemo">
+        android:theme="@style/Theme.WaipointDemo">
         <activity
             android:name=".MainActivity"
             android:exported="true">

@@ -1,4 +1,4 @@
-name: waypoint_example
+name: waipoint_example
 description: "Minimal demo app for waipoint — long-press any widget to copy its source reference."
 publish_to: none
 version: 0.1.0

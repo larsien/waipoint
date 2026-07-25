@@ -1,5 +1,5 @@
 /**
- * Waypoint overlay — framework-agnostic dev runtime.
+ * Waipoint overlay — framework-agnostic dev runtime.
  * Hover: outline. Press C (over the element): copy `Name @ file:line` + a
  * "✓ Copied" confirmation. Press C again: cycle to the next overlapping widget
  * under the cursor. Arrows: parent/child nav (shows a preview bubble).
@@ -8,7 +8,7 @@
  * Side-effect module; safe to import from every transformed file (runs once, browser only).
  */
 
-interface WaypointOpts {
+interface WaipointOpts {
   /**
    * Key that copies the hovered element's reference. Default 'c'.
    * Single character ('x') or a KeyboardEvent.code ('F9').
@@ -24,7 +24,7 @@ const TOUCH_MOVE_TOLERANCE = 10
 function init(): void {
   // Read lazily so opts set after the overlay loads (e.g. from app code or a
   // bundler-injected snippet that runs later) still take effect.
-  const getOpts = (): WaypointOpts => (window as any).__WAYPOINT_OPTS__ ?? {}
+  const getOpts = (): WaipointOpts => (window as any).__WAIPOINT_OPTS__ ?? {}
   const copyKey = () => getOpts().copyKey ?? 'c'
   const copyCode = () => {
     const k = copyKey()
@@ -51,7 +51,7 @@ function init(): void {
 
   // --- shadow DOM UI ------------------------------------------------------
   const host = document.createElement('div')
-  host.setAttribute('data-waypoint-host', '')
+  host.setAttribute('data-waipoint-host', '')
   const shadow = host.attachShadow({ mode: 'open' })
   shadow.innerHTML = `
     <style>
@@ -259,7 +259,7 @@ function init(): void {
 
   const insideOverlay = (e: Event) => e.composedPath().includes(host)
 
-  // --- corner ribbon: click toggles waypoint, right-click hides the ribbon --
+  // --- corner ribbon: click toggles waipoint, right-click hides the ribbon --
   let noticeTimer = 0
   const showNotice = (text: string) => {
     noticeEl.textContent = text
@@ -409,8 +409,8 @@ function init(): void {
   window.addEventListener('scroll', () => hideAll(), { capture: true, passive: true })
 }
 
-if (typeof window !== 'undefined' && !(window as any).__WAYPOINT__) {
-  ;(window as any).__WAYPOINT__ = true
+if (typeof window !== 'undefined' && !(window as any).__WAIPOINT__) {
+  ;(window as any).__WAIPOINT__ = true
   init()
 }
 

@@ -20,7 +20,7 @@ One line. Wrap your app:
 ```dart
 import 'package:waipoint/waipoint.dart';
 
-void main() => runApp(const WaypointOverlay(child: MyApp()));
+void main() => runApp(const WaipointOverlay(child: MyApp()));
 ```
 
 That's the whole integration. No annotations, no build config, no codegen.
@@ -77,7 +77,7 @@ never leaks an absolute path from your machine.
 
 ## Release safety
 
-`WaypointOverlay` returns its child unchanged unless `kDebugMode` is true.
+`WaipointOverlay` returns its child unchanged unless `kDebugMode` is true.
 Because `kDebugMode` is a compile-time constant, the guard folds away and the
 entire overlay becomes unreachable, so the tree shaker drops it from release
 and profile binaries. There is no flag to forget and no code to strip by hand.
@@ -130,7 +130,7 @@ Two upstream details worth recording, both verified against the Flutter source:
   the heuristic `!file.contains('packages/flutter/')` (carrying a TODO
   upstream), which misfires for any project living under a `packages/flutter/`
   directory. wAIpoint instead anchors on the creation location of your own
-  `WaypointOverlay(...)` call, which is by definition in your project, and
+  `WaipointOverlay(...)` call, which is by definition in your project, and
   derives the `<project>/lib/` prefix from it.
 
 ## Verification
@@ -165,14 +165,14 @@ flutter run
 #   - hover a PricingCard       -> outlined, nothing copied
 #   - press C                   -> "✓ Copied" `... @ main.dart:<line>`
 #   - press C again             -> cycles to the row/list underneath
-#   - Cmd+Shift+W               -> toggles Waypoint
+#   - Cmd+Shift+W               -> toggles wAIpoint
 #   - focus a text field, press C -> types "c", no copy
 #   - paste into your AI agent  -> it opens the file directly
 
 # 3. Release build is inert
 flutter build web --release
 grep -c "tap to copy" build/web/main.dart.js   # expect: 0
-grep -c "Waypoint demo" build/web/main.dart.js # expect: >0 (control)
+grep -c "wAIpoint demo" build/web/main.dart.js # expect: >0 (control)
 ```
 
 `examples/flutter` keeps a generated `web/` directory so step 3 runs without

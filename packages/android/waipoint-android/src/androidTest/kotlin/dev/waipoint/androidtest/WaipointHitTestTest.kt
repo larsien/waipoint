@@ -20,7 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
-import dev.waipoint.android.Waypoint
+import dev.waipoint.android.Waipoint
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +32,7 @@ import org.junit.Test
  * press itself, and the corner toggle has to gate detection — all without consuming
  * the app's own gestures.
  */
-class WaypointHitTestTest {
+class WaipointHitTestTest {
 
     @get:Rule
     val rule = createComposeRule()
@@ -40,7 +40,7 @@ class WaypointHitTestTest {
     @Test
     fun longPressResolvesTheComposableToThisSourceFile() {
         rule.setContent {
-            Waypoint {
+            Waipoint {
                 Column(modifier = Modifier.fillMaxSize()) {
                     TargetBox()
                 }
@@ -56,17 +56,17 @@ class WaypointHitTestTest {
             .first()
             .text
 
-        // e.g. "TargetBox @ WaypointHitTestTest.kt:74"
+        // e.g. "TargetBox @ WaipointHitTestTest.kt:74"
         assertTrue(
             "unexpected reference: $reference",
-            Regex("""^\w+ @ WaypointHitTestTest\.kt:\d+$""").matches(reference),
+            Regex("""^\w+ @ WaipointHitTestTest\.kt:\d+$""").matches(reference),
         )
     }
 
     @Test
     fun longPressCopiesImmediatelyWithoutTappingTheBubble() {
         rule.setContent {
-            Waypoint {
+            Waipoint {
                 Column(modifier = Modifier.fillMaxSize()) {
                     TargetBox()
                 }
@@ -84,14 +84,14 @@ class WaypointHitTestTest {
     @Test
     fun cornerDoubleTapTogglesDetectionOff() {
         rule.setContent {
-            Waypoint {
+            Waipoint {
                 Column(modifier = Modifier.fillMaxSize()) {
                     TargetBox()
                 }
             }
         }
 
-        // Double-tap the top-right corner to disable Waypoint.
+        // Double-tap the top-right corner to disable Waipoint.
         rule.onRoot().performTouchInput { doubleClick(Offset(width - 8f, 8f)) }
         rule.waitForIdle()
 

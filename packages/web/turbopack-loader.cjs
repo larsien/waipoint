@@ -12,7 +12,7 @@ const { transformCode } = require('./dist/transform.cjs')
 
 const USE_CLIENT = /^\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/[^\n]*\n\s*)*(['"])use client\1/
 
-module.exports = function waypointLoader(source) {
+module.exports = function waipointLoader(source) {
   const callback = this.async()
   const options = (typeof this.getOptions === 'function' ? this.getOptions() : this.query) || {}
   const id = this.resourcePath || this.resource || ''

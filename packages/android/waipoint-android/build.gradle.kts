@@ -46,6 +46,6 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     // androidTest scope, not debugImplementation: the activity this contributes must
-    // not end up in the debug builds of apps that depend on Waypoint.
+    // not end up in the debug builds of apps that depend on wAIpoint.
     androidTestImplementation("androidx.compose.ui:ui-test-manifest")
 }

@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
 
 /** A composable found under the user's finger, plus the reference to copy for it. */
 @Immutable
-internal data class WaypointTarget(
+internal data class WaipointTarget(
     /** `Name @ File.kt:42` -- the single line that gets copied. */
     val reference: String,
     /** Bounds of the composable, in window coordinates. */
@@ -26,7 +26,7 @@ internal data class WaypointTarget(
 
 /**
  * The set handed to `LocalInspectionTables`. Compose adds one [CompositionData] per
- * composition (the root one is added by [Waypoint]; sub-compositions -- `Popup`,
+ * composition (the root one is added by [Waipoint]; sub-compositions -- `Popup`,
  * `Dialog`, `SubcomposeLayout` -- add themselves when they read the composition
  * local). Weak keys so a disposed sub-composition does not leak.
  */
@@ -43,9 +43,9 @@ internal fun newInspectionTables(): MutableSet<CompositionData> =
 internal fun findTargetAt(
     tables: Set<CompositionData>,
     positionInWindow: Offset,
-): WaypointTarget? {
+): WaipointTarget? {
     val point = IntOffset(positionInWindow.x.roundToInt(), positionInWindow.y.roundToInt())
-    var best: WaypointCandidate? = null
+    var best: WaipointCandidate? = null
     // Copy first: asTree() is slow enough that a sub-composition could be disposed
     // (and removed from the weak set) while we iterate.
     for (table in tables.toList()) {
@@ -53,14 +53,14 @@ internal fun findTargetAt(
         best = collectDeepest(tree, point, depth = 0, best = best)
     }
     val candidate = best ?: return null
-    return WaypointTarget(
+    return WaipointTarget(
         reference = formatReference(candidate.name, candidate.fileName, candidate.lineNumber),
         bounds = candidate.bounds,
     )
 }
 
-/** A group that is a valid waypoint: it has a source location in application code. */
-internal data class WaypointCandidate(
+/** A group that is a valid waipoint: it has a source location in application code. */
+internal data class WaipointCandidate(
     val depth: Int,
     val name: String?,
     val fileName: String,
@@ -72,8 +72,8 @@ private fun collectDeepest(
     group: Group,
     point: IntOffset,
     depth: Int,
-    best: WaypointCandidate?,
-): WaypointCandidate? {
+    best: WaipointCandidate?,
+): WaipointCandidate? {
     val box = group.box
     // A group's box is the union of its children's layout bounds, so a box that does
     // not contain the point cannot have a descendant that does. An empty box means
@@ -94,7 +94,7 @@ private fun collectDeepest(
             !isSystemPackage(location.packageHash) &&
             (result == null || depth > result.depth)
         ) {
-            result = WaypointCandidate(
+            result = WaipointCandidate(
                 depth = depth,
                 name = group.name,
                 fileName = fileName,
@@ -135,7 +135,7 @@ internal fun isSystemPackage(packageHash: Int): Boolean =
 
 private val systemPackageHashes: Set<Int> by lazy {
     setOf(
-        // Waypoint itself: `content()` is called from Waypoint.kt.
+        // Waipoint itself: `content()` is called from Waipoint.kt.
         "dev.waipoint.android",
         "androidx.compose.animation",
         "androidx.compose.animation.core",

@@ -31,13 +31,13 @@ function componentName(p: NodePath, fallback: string): string {
   return fallback
 }
 
-function waypointBabelPlugin(api: any, opts: { relFile: string }): PluginObj {
+function waipointBabelPlugin(api: any, opts: { relFile: string }): PluginObj {
   const t = api.types
   const fallback = path
     .basename(opts.relFile)
     .replace(/\.[jt]sx?$/, '')
   return {
-    name: 'waypoint-inject',
+    name: 'waipoint-inject',
     visitor: {
       JSXOpeningElement(p: NodePath<any>) {
         const nameNode = p.node.name
@@ -80,7 +80,7 @@ export async function transformCode(
       sourceType: 'module',
       plugins: ['jsx', ...(isTS ? (['typescript'] as const) : [])],
     },
-    plugins: [[waypointBabelPlugin, { relFile }]],
+    plugins: [[waipointBabelPlugin, { relFile }]],
     sourceMaps: true,
     retainLines: true,
   })

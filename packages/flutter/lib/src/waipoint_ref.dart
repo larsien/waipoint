@@ -1,10 +1,10 @@
 /// A resolved source reference for a widget on screen.
 ///
 /// Formatted as `Name @ path:line`, the payload shape shared by every
-/// Waypoint platform integration.
-class WaypointRef {
+/// Waipoint platform integration.
+class WaipointRef {
   /// Creates a reference to [name], declared at [path] line [line].
-  const WaypointRef({
+  const WaipointRef({
     required this.name,
     required this.path,
     required this.line,
@@ -28,7 +28,7 @@ class WaypointRef {
 
   @override
   bool operator ==(Object other) =>
-      other is WaypointRef &&
+      other is WaipointRef &&
       other.name == name &&
       other.path == path &&
       other.line == line;

@@ -39,7 +39,7 @@ kotlin {
 }
 
 dependencies {
-    // The pairing every Waypoint user writes: real thing in debug, no-op in release.
+    // The pairing every wAIpoint user writes: real thing in debug, no-op in release.
     debugImplementation(project(":waipoint-android"))
     releaseImplementation(project(":waipoint-android-noop"))
 

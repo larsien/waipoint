@@ -49,20 +49,20 @@ function run(command) {
 
 const SNIPPETS = {
   vite: `
-Add to vite.config.ts (waypoint() must come BEFORE react()):
+Add to vite.config.ts (waipoint() must come BEFORE react()):
 
-  import waypoint from 'waipoint/vite'
+  import waipoint from 'waipoint/vite'
 
   export default defineConfig({
-    plugins: [waypoint(), react()],
+    plugins: [waipoint(), react()],
   })
 `,
   next: `
 Wrap next.config.js:
 
-  import { withWaypoint } from 'waipoint/next'
+  import { withWaipoint } from 'waipoint/next'
 
-  export default withWaypoint(nextConfig)
+  export default withWaipoint(nextConfig)
 
 Works with both bundlers. Under Turbopack the overlay loads from
 instrumentation-client.ts, which this command writes for you.
@@ -72,7 +72,7 @@ Wrap your app root (lib/main.dart):
 
   import 'package:waipoint/waipoint.dart';
 
-  runApp(WaypointOverlay(child: MyApp()));
+  runApp(WaipointOverlay(child: MyApp()));
 `,
   android: `
 Add to app/build.gradle.kts:
@@ -82,7 +82,7 @@ Add to app/build.gradle.kts:
 
 Wrap your root composable:
 
-  setContent { Waypoint { App() } }
+  setContent { Waipoint { App() } }
 `,
 }
 
@@ -112,7 +112,7 @@ function init() {
     warn('no package.json / pubspec.yaml / settings.gradle found here')
     process.exit(1)
   }
-  log(`Waypoint init — detected: ${kind}\n`)
+  log(`Waipoint init — detected: ${kind}\n`)
   if (kind === 'vite' || kind === 'next' || kind === 'web') {
     try {
       run(`${pm()} add -D waipoint`)
@@ -143,7 +143,7 @@ function init() {
 
 function doctor() {
   const kind = detect()
-  log(`Waypoint doctor — detected: ${kind ?? 'unknown'}\n`)
+  log(`Waipoint doctor — detected: ${kind ?? 'unknown'}\n`)
   let fail = 0
   const check = (cond, good, bad) => (cond ? ok(good) : (fail++, warn(bad)))
 
@@ -156,7 +156,7 @@ function doctor() {
     const nextCfg =
       read('next.config.js') || read('next.config.mjs') || read('next.config.ts')
     if (kind === 'next') {
-      check(nextCfg.includes('withWaypoint'), 'withWaypoint in next config', 'next config not wrapped with withWaypoint')
+      check(nextCfg.includes('withWaipoint'), 'withWaipoint in next config', 'next config not wrapped with withWaipoint')
       // Turbopack (the default dev bundler since Next 16) has no client entry
       // hook, so without this file the overlay only loads via a "use client" module
       check(
@@ -165,20 +165,20 @@ function doctor() {
         'no instrumentation-client.ts — under Turbopack the overlay only loads through a "use client" module; run: npx waipoint init',
       )
     } else {
-      check(viteCfg.includes('waypoint'), 'waypoint plugin in vite config', 'waypoint() missing from vite config')
-      if (viteCfg.includes('waypoint') && viteCfg.includes('react')) {
+      check(viteCfg.includes('waipoint'), 'waipoint plugin in vite config', 'waipoint() missing from vite config')
+      if (viteCfg.includes('waipoint') && viteCfg.includes('react')) {
         const order =
-          viteCfg.indexOf('waypoint(') !== -1 &&
-          viteCfg.indexOf('waypoint(') < viteCfg.indexOf('react(')
-        check(order, 'waypoint() before react()', 'waypoint() must come BEFORE react() in plugins')
+          viteCfg.indexOf('waipoint(') !== -1 &&
+          viteCfg.indexOf('waipoint(') < viteCfg.indexOf('react(')
+        check(order, 'waipoint() before react()', 'waipoint() must come BEFORE react() in plugins')
       }
     }
   } else if (kind === 'flutter') {
     check(read('pubspec.yaml').includes('waipoint'), 'waipoint in pubspec', 'waipoint not in pubspec.yaml')
-    check(read('lib/main.dart').includes('WaypointOverlay'), 'WaypointOverlay wraps app', 'WaypointOverlay not found in lib/main.dart')
+    check(read('lib/main.dart').includes('WaipointOverlay'), 'WaipointOverlay wraps app', 'WaipointOverlay not found in lib/main.dart')
   } else if (kind === 'android') {
     const gradle = read('app/build.gradle.kts') || read('app/build.gradle')
-    check(gradle.includes('waypoint-android'), 'waypoint-android in gradle', 'waypoint-android not in app gradle file')
+    check(gradle.includes('waipoint-android'), 'waipoint-android in gradle', 'waipoint-android not in app gradle file')
   }
   check(exists('.claude/skills/waipoint/SKILL.md'), 'Claude Code skill installed', 'skill missing — run: npx waipoint init')
   log(fail ? `\n${fail} issue(s) found.` : '\nAll good.')
@@ -190,6 +190,6 @@ else if (cmd === 'doctor') doctor()
 else {
   log('waipoint — Your tokens are precious. Point, don\'t describe.\n')
   log('Usage:')
-  log('  npx waipoint init     set up waypoint in this project (+ Claude Code skill)')
+  log('  npx waipoint init     set up waipoint in this project (+ Claude Code skill)')
   log('  npx waipoint doctor   verify the setup')
 }

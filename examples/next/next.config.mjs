@@ -1,6 +1,6 @@
-import { withWaypoint } from 'waipoint/next'
+import { withWaipoint } from 'waipoint/next'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {}
 
-export default withWaypoint(nextConfig)
+export default withWaipoint(nextConfig)

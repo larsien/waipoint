@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Waypoint token benchmark — compares (a) natural-language targeting vs (b) waypoint reference.
+// wAIpoint token benchmark — compares (a) natural-language targeting vs (b) waipoint reference.
 // Runs every task once per condition through `claude -p` headless against
 // examples/vite-react, then reports median input tokens + turns per condition.
 //
@@ -60,11 +60,11 @@ function runClaude(prompt) {
 }
 
 const conditions = {
-  waypoint: (t) => `${t.edit}. Element: ${t.waypoint}`,
+  waipoint: (t) => `${t.edit}. Element: ${t.waipoint}`,
   natural: (t) => `${t.edit}. ${t.natural}`,
 }
 
-const results = { waypoint: [], natural: [] }
+const results = { waipoint: [], natural: [] }
 for (const t of tasks) {
   for (const [cond, mkPrompt] of Object.entries(conditions)) {
     const prompt = mkPrompt(t)

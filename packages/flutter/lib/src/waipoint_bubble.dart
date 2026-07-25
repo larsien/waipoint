@@ -4,10 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'waypoint_ref.dart';
+import 'waipoint_ref.dart';
 
 /// Shown when the reference could not be resolved.
-const String kWaypointNoLocationHint =
+const String kWaipointNoLocationHint =
     'no location — build without --release, then hot-restart once';
 
 /// How long the "Copied" confirmation stays up before fading out.
@@ -17,12 +17,12 @@ const Duration _kFadeOut = Duration(milliseconds: 200);
 /// The bubble anchored near the long-pressed point. Copies the reference to
 /// the clipboard as soon as it appears, shows "✓ Copied", then fades out.
 ///
-/// Deliberately built from `package:flutter/widgets.dart` only: [WaypointOverlay]
+/// Deliberately built from `package:flutter/widgets.dart` only: [WaipointOverlay]
 /// usually sits *above* `MaterialApp`, where no `Material`, `Theme` or
 /// `MediaQuery` ancestor exists yet.
-class WaypointBubble extends StatefulWidget {
+class WaipointBubble extends StatefulWidget {
   /// Creates the bubble for [reference] anchored at [target].
-  const WaypointBubble({
+  const WaipointBubble({
     super.key,
     required this.target,
     required this.reference,
@@ -34,7 +34,7 @@ class WaypointBubble extends StatefulWidget {
   final Offset target;
 
   /// The resolved reference, or null when the lookup failed.
-  final WaypointRef? reference;
+  final WaipointRef? reference;
 
   /// Called when the bubble should be removed.
   final VoidCallback onDismiss;
@@ -47,10 +47,10 @@ class WaypointBubble extends StatefulWidget {
   final bool barrier;
 
   @override
-  State<WaypointBubble> createState() => _WaypointBubbleState();
+  State<WaipointBubble> createState() => _WaipointBubbleState();
 }
 
-class _WaypointBubbleState extends State<WaypointBubble> {
+class _WaipointBubbleState extends State<WaipointBubble> {
   bool _copied = false;
   bool _fading = false;
   Timer? _timer;
@@ -70,7 +70,7 @@ class _WaypointBubbleState extends State<WaypointBubble> {
   }
 
   void _copy() {
-    final WaypointRef? reference = widget.reference;
+    final WaipointRef? reference = widget.reference;
     if (reference == null || _copied) {
       return;
     }
@@ -125,7 +125,7 @@ class _WaypointBubbleState extends State<WaypointBubble> {
   }
 
   Widget _bubbleBody() {
-    final WaypointRef? reference = widget.reference;
+    final WaipointRef? reference = widget.reference;
     final bool resolved = reference != null;
 
     return DecoratedBox(
@@ -148,7 +148,7 @@ class _WaypointBubbleState extends State<WaypointBubble> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              resolved ? reference.toString() : kWaypointNoLocationHint,
+              resolved ? reference.toString() : kWaipointNoLocationHint,
               textDirection: TextDirection.ltr,
               style: TextStyle(
                 fontFamily: 'monospace',

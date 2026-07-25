@@ -1,11 +1,11 @@
-import waypoint, { type WaypointOptions } from './index'
+import waipoint, { type WaipointOptions } from './index'
 
 /**
- * Vite plugin. Usage: `plugins: [waypoint(), react()]` — dev server only unless `force`.
- * IMPORTANT: list waypoint() BEFORE react() — both run in the `pre` phase and
- * line numbers are read from the source waypoint receives.
+ * Vite plugin. Usage: `plugins: [waipoint(), react()]` — dev server only unless `force`.
+ * IMPORTANT: list waipoint() BEFORE react() — both run in the `pre` phase and
+ * line numbers are read from the source waipoint receives.
  */
-export default function waypointPlugin(options?: WaypointOptions) {
-  return waypoint.vite(options)
+export default function waipointPlugin(options?: WaipointOptions) {
+  return waipoint.vite(options)
 }
-export type { WaypointOptions }
+export type { WaipointOptions }

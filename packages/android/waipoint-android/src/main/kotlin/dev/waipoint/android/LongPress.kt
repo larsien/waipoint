@@ -14,11 +14,11 @@ import androidx.compose.ui.input.pointer.pointerInput
  * the event**: everything is observed on [PointerEventPass.Initial] and passed on
  * untouched, so the buttons and lists underneath still see the full gesture. That
  * also means a long press on a button still triggers that button's click on release
- * -- Waypoint copies only when its bubble is tapped, never by hijacking your app.
+ * -- Waipoint copies only when its bubble is tapped, never by hijacking your app.
  *
  * [onLongPress] receives the press position, local to this modifier.
  */
-internal fun Modifier.waypointLongPress(
+internal fun Modifier.waipointLongPress(
     timeoutMillis: Long,
     onLongPress: (Offset) -> Unit,
 ): Modifier = pointerInput(timeoutMillis) {
@@ -47,7 +47,7 @@ internal fun isInTopRightCorner(position: Offset, width: Int, cornerPx: Float): 
 
 /**
  * Reports a double tap inside the top-right [cornerSizePx]-square, used to toggle
- * Waypoint on and off. Like [waypointLongPress] it only ever *observes*
+ * Waipoint on and off. Like [waipointLongPress] it only ever *observes*
  * ([PointerEventPass.Initial], nothing consumed), so a single tap in the corner
  * still reaches the app underneath — this deliberately does not use
  * `detectTapGestures(onDoubleTap = ...)`, which claims the events.
@@ -55,7 +55,7 @@ internal fun isInTopRightCorner(position: Offset, width: Int, cornerPx: Float): 
  * The two taps must both land in the corner and the second must begin within
  * [doubleTapTimeoutMillis] of the first lifting.
  */
-internal fun Modifier.waypointCornerDoubleTap(
+internal fun Modifier.waipointCornerDoubleTap(
     cornerSizePx: Float,
     doubleTapTimeoutMillis: Long = 300L,
     onDoubleTap: () -> Unit,

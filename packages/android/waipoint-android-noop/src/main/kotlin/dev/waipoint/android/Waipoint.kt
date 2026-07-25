@@ -3,10 +3,10 @@ package dev.waipoint.android
 import androidx.compose.runtime.Composable
 
 /**
- * No-op implementation of [dev.waipoint.android.Waypoint], API-identical to the real
+ * No-op implementation of [dev.waipoint.android.Waipoint], API-identical to the real
  * one but doing nothing beyond composing [content].
  *
- * Pair it with the real artifact so no Waypoint code -- and no source file name --
+ * Pair it with the real artifact so no Waipoint code -- and no source file name --
  * ever reaches a release build:
  *
  * ```
@@ -15,6 +15,6 @@ import androidx.compose.runtime.Composable
  * ```
  */
 @Composable
-public fun Waypoint(content: @Composable () -> Unit) {
+public fun Waipoint(content: @Composable () -> Unit) {
     content()
 }

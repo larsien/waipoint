@@ -3,7 +3,7 @@
 /// Wrap your app once:
 ///
 /// ```dart
-/// void main() => runApp(const WaypointOverlay(child: MyApp()));
+/// void main() => runApp(const WaipointOverlay(child: MyApp()));
 /// ```
 ///
 /// In a debug build, the reference (`PricingCard @ src/pricing_card.dart:12`)
@@ -11,8 +11,8 @@
 /// mouse, hover to outline and press **C** to copy (press C again to cycle
 /// through overlapping widgets); with touch, long-press to copy immediately.
 ///
-/// In a release build [WaypointOverlay] returns its child unchanged and the
+/// In a release build [WaipointOverlay] returns its child unchanged and the
 /// rest of this package is tree-shaken away.
 library waipoint;
 
-export 'src/waypoint_overlay.dart' show WaypointOverlay;
+export 'src/waipoint_overlay.dart' show WaipointOverlay;

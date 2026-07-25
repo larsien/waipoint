@@ -1,7 +1,7 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
-import waypoint, { type WaypointOptions } from './index'
+import waipoint, { type WaipointOptions } from './index'
 
 /** `instrumentation-client` is how a Turbopack app loads the overlay */
 const INSTRUMENTATION = [
@@ -28,7 +28,7 @@ function turbopackKey(root: string): 'turbopack' | 'experimental' {
  * Next.js wrapper. Dev only unless `force`. Covers both bundlers:
  * webpack through the plugin + client entry, Turbopack through a loader rule.
  */
-export function withWaypoint(nextConfig: any = {}, options?: WaypointOptions) {
+export function withWaipoint(nextConfig: any = {}, options?: WaipointOptions) {
   const root = options?.root ?? process.cwd()
   const dev = process.env.NODE_ENV !== 'production'
   const rule = {
@@ -61,7 +61,7 @@ export function withWaypoint(nextConfig: any = {}, options?: WaypointOptions) {
       : { experimental: { ...nextConfig.experimental, turbo } }),
     webpack(config: any, ctx: any) {
       if (ctx.dev || options?.force) {
-        config.plugins.push(waypoint.webpack(options))
+        config.plugins.push(waipoint.webpack(options))
         // server components never ship to the client bundle, so the per-module
         // overlay import can't reach the browser — inject it into the client entry
         if (!ctx.isServer) {
@@ -87,4 +87,4 @@ function hasInstrumentation(root: string): boolean {
   return INSTRUMENTATION.some((f) => fs.existsSync(path.join(root, f)))
 }
 
-export type { WaypointOptions }
+export type { WaipointOptions }

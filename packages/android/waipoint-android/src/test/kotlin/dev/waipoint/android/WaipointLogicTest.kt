@@ -9,7 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class WaypointLogicTest {
+class WaipointLogicTest {
 
     @Test
     fun `reference uses the composable name when present`() {
@@ -92,7 +92,7 @@ class WaypointLogicTest {
 
     @Test
     fun `toggle notice text reflects the resulting state`() {
-        assertEquals("waypoint on", toggleNotice(enabled = true))
-        assertEquals("waypoint off", toggleNotice(enabled = false))
+        assertEquals("waipoint on", toggleNotice(enabled = true))
+        assertEquals("waipoint off", toggleNotice(enabled = false))
     }
 }

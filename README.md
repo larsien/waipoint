@@ -41,10 +41,10 @@ pnpm add -D waipoint
 ```
 
 ```ts
-// vite.config.ts — waypoint() must come BEFORE react()
-import waypoint from 'waipoint/vite'
+// vite.config.ts — waipoint() must come BEFORE react()
+import waipoint from 'waipoint/vite'
 export default defineConfig({
-  plugins: [waypoint(), react()],
+  plugins: [waipoint(), react()],
 })
 ```
 
@@ -56,9 +56,9 @@ pnpm add -D waipoint
 
 ```ts
 // vite.config.ts
-import waypoint from 'waipoint/vite'
+import waipoint from 'waipoint/vite'
 export default defineConfig({
-  plugins: [waypoint(), vue()],
+  plugins: [waipoint(), vue()],
 })
 ```
 
@@ -69,8 +69,8 @@ installed and the compiler version always matches your app's Vue.
 
 ```js
 // next.config.mjs
-import { withWaypoint } from 'waipoint/next'
-export default withWaypoint(nextConfig)
+import { withWaipoint } from 'waipoint/next'
+export default withWaipoint(nextConfig)
 ```
 
 One wrapper covers both bundlers. Turbopack has no client entry hook, so the
@@ -95,7 +95,7 @@ dependencies:
 ```
 
 ```dart
-runApp(WaypointOverlay(child: MyApp()));  // debug builds only; no-op in release
+runApp(WaipointOverlay(child: MyApp()));  // debug builds only; no-op in release
 ```
 
 Long-press any widget for 500ms — the reference is copied instantly and a
@@ -116,7 +116,7 @@ releaseImplementation(project(":waipoint-android-noop"))
 ```
 
 ```kotlin
-setContent { Waypoint { App() } }
+setContent { Waipoint { App() } }
 ```
 
 ## Removing it
@@ -132,7 +132,7 @@ rm -rf .claude/skills/waipoint
 rm -f instrumentation-client.ts src/instrumentation-client.ts   # only if `waipoint init` wrote it
 ```
 
-Then drop `waypoint()` from your Vite plugins array, or unwrap the Next config
+Then drop `waipoint()` from your Vite plugins array, or unwrap the Next config
 (`export default nextConfig`). If you had an `instrumentation-client` file of your
 own, delete just the `import 'waipoint/overlay'` line instead of the file.
 
@@ -143,7 +143,7 @@ console, or leave it — it is inert once the package is gone.
 ### Flutter
 
 Remove the `waipoint` entry from `pubspec.yaml`, delete the import and the
-`WaypointOverlay(...)` wrapper from your app root, then `flutter pub get`.
+`WaipointOverlay(...)` wrapper from your app root, then `flutter pub get`.
 
 ### Android (Compose)
 
@@ -166,7 +166,7 @@ composable (`setContent { App() }`). If you installed to the local Maven cache,
 | Ctrl/Cmd+Shift+W or click the corner ribbon | toggle waipoint on/off |
 | Right-click the corner ribbon | hide/show the ribbon (hidden = transparent but still there; hover the corner to bring it back at 35% opacity — the setting is remembered per site, so clearing it by hand means `localStorage.removeItem('waipoint-ribbon-concealed')`) |
 
-The copy key is configurable: `waypoint({ copyKey: 'x' })` (single character or
+The copy key is configurable: `waipoint({ copyKey: 'x' })` (single character or
 a `KeyboardEvent.code` like `'F9'`). Typing in inputs is never hijacked, and
 Cmd/Ctrl+C stays native.
 
@@ -227,7 +227,7 @@ Shipped: React/JSX · Vue · Svelte · Next (Turbopack + webpack) · Flutter ·
 Jetpack Compose.
 
 Planned here: vanilla DOM · semantic aliases for test selectors
-(`waypoint="pricing.buy"`).
+(`waipoint="pricing.buy"`).
 
 **Wanted, and a great place to contribute:** Android XML Views · React Native ·
 SwiftUI · browser extension. Each is a self-contained platform adapter — the

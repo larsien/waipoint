@@ -2,18 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'waypoint_ref.dart';
+import 'waipoint_ref.dart';
 
 /// A resolved reference plus the global bounds of the widget it points at.
 ///
 /// The bounds drive the desktop hover/cycle outline; they are null when the
 /// resolved element has no attached render object.
-class WaypointHit {
+class WaipointHit {
   /// Creates a hit pairing [ref] with the on-screen [bounds] it resolves to.
-  const WaypointHit(this.ref, this.bounds);
+  const WaipointHit(this.ref, this.bounds);
 
   /// The source reference of the widget.
-  final WaypointRef ref;
+  final WaipointRef ref;
 
   /// Global (screen) bounds of the widget, or null when unavailable.
   final Rect? bounds;
@@ -55,8 +55,8 @@ class WaypointHit {
 /// which misfires for any project that happens to live under a
 /// `packages/flutter/` directory — including this repository.
 ///
-/// So Waypoint anchors on the developer's own code instead: [libRootFor]
-/// reads the creation location of the `WaypointOverlay` call site, which is by
+/// So Waipoint anchors on the developer's own code instead: [libRootFor]
+/// reads the creation location of the `WaipointOverlay` call site, which is by
 /// definition in the user's project, and derives the `<project>/lib/` prefix
 /// from it. A widget is local when its creation location starts with that
 /// prefix. When the anchor cannot be derived (the overlay was created outside
@@ -66,7 +66,7 @@ class WaypointHit {
 /// Every access is defensive: the inspector JSON is a service-protocol payload
 /// with weak compatibility guarantees, so any failure returns null and the
 /// caller shows a short hint instead.
-abstract final class WaypointLocator {
+abstract final class WaipointLocator {
   /// Hits within this distance of a render object's edge get priority, so thin
   /// widgets (dividers, borders) stay selectable. Mirrors the framework
   /// inspector's own margin.
@@ -84,8 +84,8 @@ abstract final class WaypointLocator {
   /// Derives the `<project>/lib/` prefix that marks the developer's own code,
   /// from the creation location of [element].
   ///
-  /// [element] should be the `WaypointOverlay` element: its creation location
-  /// is the line in the user's own source where `WaypointOverlay(...)` was
+  /// [element] should be the `WaipointOverlay` element: its creation location
+  /// is the line in the user's own source where `WaipointOverlay(...)` was
   /// written. Returns null when that location is unavailable or not under a
   /// `lib/` directory.
   static String? libRootFor(Element element) {
@@ -120,12 +120,12 @@ abstract final class WaypointLocator {
   /// wrapped app, so the overlay's own widgets are never candidates.
   ///
   /// [libRoot] is the anchor from [libRootFor]; see the class doc.
-  static WaypointRef? locate(
+  static WaipointRef? locate(
     Offset globalPosition,
     RenderObject root, {
     String? libRoot,
   }) {
-    final List<WaypointHit> hits =
+    final List<WaipointHit> hits =
         locateAll(globalPosition, root, libRoot: libRoot);
     return hits.isEmpty ? null : hits.first.ref;
   }
@@ -140,7 +140,7 @@ abstract final class WaypointLocator {
   ///
   /// This is the expensive path — it drives the inspector serialisation — so
   /// call it only on demand (a long-press or a C press), never on hover.
-  static List<WaypointHit> locateAll(
+  static List<WaipointHit> locateAll(
     Offset globalPosition,
     RenderObject root, {
     String? libRoot,
@@ -149,28 +149,28 @@ abstract final class WaypointLocator {
       final WidgetInspectorService service = WidgetInspectorService.instance;
       if (!service.isWidgetCreationTracked()) {
         // Release/profile build, or debug without --track-widget-creation.
-        return const <WaypointHit>[];
+        return const <WaipointHit>[];
       }
 
       final DiagnosticsSerializationDelegate delegate = _delegate(service);
-      final List<WaypointHit> out = <WaypointHit>[];
+      final List<WaipointHit> out = <WaipointHit>[];
 
       for (final RenderObject hit in _hitTest(globalPosition, root)) {
         final Element? element = (hit.debugCreator as DebugCreator?)?.element;
         if (element == null) {
           continue;
         }
-        final WaypointHit? resolved =
+        final WaipointHit? resolved =
             _nearestLocalHit(element, delegate, libRoot);
         if (resolved != null &&
-            !out.any((WaypointHit h) => h.ref == resolved.ref)) {
+            !out.any((WaipointHit h) => h.ref == resolved.ref)) {
           out.add(resolved);
         }
       }
       return out;
     } catch (_) {
       // Never let a debug-only convenience take the app down.
-      return const <WaypointHit>[];
+      return const <WaipointHit>[];
     }
   }
 
@@ -217,7 +217,7 @@ abstract final class WaypointLocator {
 
   /// Walks up from [element] to the nearest widget created by the local
   /// project and returns its reference paired with its on-screen bounds.
-  static WaypointHit? _nearestLocalHit(
+  static WaipointHit? _nearestLocalHit(
     Element element,
     DiagnosticsSerializationDelegate delegate,
     String? libRoot,
@@ -227,12 +227,12 @@ abstract final class WaypointLocator {
       if (walked++ >= _maxAncestorWalk) {
         break;
       }
-      final WaypointRef? ref = _refFromNode(
+      final WaipointRef? ref = _refFromNode(
         candidate.toDiagnosticsNode().toJsonMap(delegate),
         libRoot,
       );
       if (ref != null) {
-        return WaypointHit(ref, _globalBoundsOf(candidate));
+        return WaipointHit(ref, _globalBoundsOf(candidate));
       }
     }
     return null;
@@ -248,17 +248,17 @@ abstract final class WaypointLocator {
         object.getTransformTo(null), object.paintBounds);
   }
 
-  /// Parses a serialised inspector node into a [WaypointRef], or null when the
+  /// Parses a serialised inspector node into a [WaipointRef], or null when the
   /// node has no usable location or is not the developer's own code.
   ///
   /// Visible for testing.
-  static WaypointRef? parseInspectorNode(
+  static WaipointRef? parseInspectorNode(
     Map<String, Object?> node, {
     String? libRoot,
   }) =>
       _refFromNode(node, libRoot);
 
-  static WaypointRef? _refFromNode(Map<String, Object?> node, String? libRoot) {
+  static WaipointRef? _refFromNode(Map<String, Object?> node, String? libRoot) {
     final Object? location = node['creationLocation'];
     if (location is! Map) {
       return null;
@@ -279,7 +279,7 @@ abstract final class WaypointLocator {
       return null;
     }
 
-    return WaypointRef(
+    return WaipointRef(
       name: _widgetName(node, location),
       path: path,
       line: line,

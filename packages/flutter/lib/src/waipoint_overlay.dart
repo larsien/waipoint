@@ -5,15 +5,15 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'waypoint_bubble.dart';
-import 'waypoint_locator.dart';
-import 'waypoint_ref.dart';
+import 'waipoint_bubble.dart';
+import 'waipoint_locator.dart';
+import 'waipoint_ref.dart';
 
 /// Wraps your app so any widget can be long-pressed to copy its source
 /// reference.
 ///
 /// ```dart
-/// void main() => runApp(const WaypointOverlay(child: MyApp()));
+/// void main() => runApp(const WaipointOverlay(child: MyApp()));
 /// ```
 ///
 /// The UX splits by input device, not by platform:
@@ -33,9 +33,9 @@ import 'waypoint_ref.dart';
 /// compile-time constant, the guard below folds to an unconditional `return
 /// child` and the whole overlay implementation is unreachable, so the tree
 /// shaker drops it from the binary.
-class WaypointOverlay extends StatelessWidget {
-  /// Creates a Waypoint overlay around [child].
-  const WaypointOverlay({super.key, required this.child});
+class WaipointOverlay extends StatelessWidget {
+  /// Creates a Waipoint overlay around [child].
+  const WaipointOverlay({super.key, required this.child});
 
   /// Your application, normally a `MaterialApp` or `CupertinoApp`.
   final Widget child;
@@ -46,17 +46,17 @@ class WaypointOverlay extends StatelessWidget {
       return child;
     }
     // `context` is this widget's own element, and its creation location is the
-    // line in the user's source where `WaypointOverlay(...)` was written. That
+    // line in the user's source where `WaipointOverlay(...)` was written. That
     // anchors which files count as the developer's own code.
-    return _WaypointDetector(
-      libRoot: WaypointLocator.libRootFor(context as Element),
+    return _WaipointDetector(
+      libRoot: WaipointLocator.libRootFor(context as Element),
       child: child,
     );
   }
 }
 
-class _WaypointDetector extends StatefulWidget {
-  const _WaypointDetector({required this.child, required this.libRoot});
+class _WaipointDetector extends StatefulWidget {
+  const _WaipointDetector({required this.child, required this.libRoot});
 
   final Widget child;
 
@@ -65,20 +65,20 @@ class _WaypointDetector extends StatefulWidget {
   final String? libRoot;
 
   @override
-  State<_WaypointDetector> createState() => _WaypointDetectorState();
+  State<_WaipointDetector> createState() => _WaipointDetectorState();
 }
 
-class _WaypointDetectorState extends State<_WaypointDetector> {
+class _WaipointDetectorState extends State<_WaipointDetector> {
   /// Anchors the hit-test root to the wrapped app, so the overlay's own
   /// widgets can never be selected.
-  final GlobalKey _appKey = GlobalKey(debugLabel: 'waypoint.app');
+  final GlobalKey _appKey = GlobalKey(debugLabel: 'waipoint.app');
 
   Timer? _pressTimer;
   int? _pointer;
   Offset? _downPosition;
 
   Offset? _bubbleTarget;
-  WaypointRef? _bubbleRef;
+  WaipointRef? _bubbleRef;
   // A fresh key per copy restarts the bubble's copy/fade state machine — even
   // when two C presses land at the same cursor position.
   int _bubbleSeq = 0;
@@ -87,7 +87,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
   // Desktop mouse path: the outlined rect follows the cursor; C resolves.
   Offset? _hoverPosition;
   Rect? _outline;
-  List<WaypointHit> _candidates = const <WaypointHit>[];
+  List<WaipointHit> _candidates = const <WaipointHit>[];
   int _cycleIdx = 0;
 
   bool _enabled = true;
@@ -112,7 +112,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
     super.dispose();
   }
 
-  /// Double-tapping the debug-banner corner (top-right) toggles Waypoint.
+  /// Double-tapping the debug-banner corner (top-right) toggles Waipoint.
   void _toggleEnabled() {
     _cancelPress();
     _noticeTimer?.cancel();
@@ -123,7 +123,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
         _bubbleTarget = null;
         _bubbleRef = null;
         _outline = null;
-        _candidates = const <WaypointHit>[];
+        _candidates = const <WaipointHit>[];
         _cycleIdx = 0;
       }
     });
@@ -191,12 +191,12 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
     // Touch path: copy immediately, tap anywhere to dismiss.
     _showBubble(
       position,
-      WaypointLocator.locate(position, root, libRoot: widget.libRoot),
+      WaipointLocator.locate(position, root, libRoot: widget.libRoot),
       barrier: true,
     );
   }
 
-  void _showBubble(Offset target, WaypointRef? reference, {required bool barrier}) {
+  void _showBubble(Offset target, WaipointRef? reference, {required bool barrier}) {
     setState(() {
       _bubbleTarget = target;
       _bubbleRef = reference;
@@ -219,7 +219,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
       return;
     }
     // Cheap, geometry-only bounds — no inspector work on hover.
-    final Rect? rect = WaypointLocator.boundsAt(event.position, root);
+    final Rect? rect = WaipointLocator.boundsAt(event.position, root);
     if (rect == _outline) {
       // Same widget under the cursor: keep any in-progress cycle intact.
       return;
@@ -228,7 +228,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
       _outline = rect;
       // Moving to a new widget restarts the cycle; the candidate list is
       // recomputed lazily on the next C press.
-      _candidates = const <WaypointHit>[];
+      _candidates = const <WaipointHit>[];
       _cycleIdx = 0;
     });
   }
@@ -239,7 +239,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
     }
     final HardwareKeyboard keys = HardwareKeyboard.instance;
 
-    // Cmd/Ctrl+Shift+W toggles Waypoint (matches the web overlay).
+    // Cmd/Ctrl+Shift+W toggles Waipoint (matches the web overlay).
     if (event.logicalKey == LogicalKeyboardKey.keyW &&
         keys.isShiftPressed &&
         (keys.isMetaPressed || keys.isControlPressed)) {
@@ -298,7 +298,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
     // walk, later presses just advance through the cached candidates.
     if (_candidates.isEmpty) {
       _candidates =
-          WaypointLocator.locateAll(position, root, libRoot: widget.libRoot);
+          WaipointLocator.locateAll(position, root, libRoot: widget.libRoot);
       _cycleIdx = 0;
     }
 
@@ -308,7 +308,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
       return;
     }
 
-    final WaypointHit hit = _candidates[_cycleIdx];
+    final WaipointHit hit = _candidates[_cycleIdx];
     _showBubble(position, hit.ref, barrier: false);
     setState(() {
       _outline = hit.bounds ?? _outline;
@@ -366,7 +366,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
               ),
             ),
           if (target != null)
-            WaypointBubble(
+            WaipointBubble(
               // A fresh key per copy restarts the copy/fade state machine.
               key: ValueKey<int>(_bubbleSeq),
               target: target,

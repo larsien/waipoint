@@ -2,11 +2,11 @@ import { createUnplugin, type UnpluginFactory } from 'unplugin'
 import { transformCode } from './transform'
 import { transformVue } from './vue'
 
-export interface WaypointOptions {
+export interface WaipointOptions {
   /** project root used to relativize paths (default: process.cwd()) */
   root?: string
   /**
-   * Allow waypoint in production builds. Default false — dev/serve only.
+   * Allow waipoint in production builds. Default false — dev/serve only.
    * Paths stay project-relative either way; absolute paths are never emitted.
    */
   force?: boolean
@@ -19,7 +19,7 @@ export interface WaypointOptions {
 
 let warnedOrder = false
 
-export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = {}) => {
+export const factory: UnpluginFactory<WaipointOptions | undefined> = (options = {}) => {
   const root = options.root ?? process.cwd()
   const force = options.force ?? false
   return {
@@ -40,7 +40,7 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
         warnedOrder = true
         console.warn(
           '[waipoint] another JSX plugin ran first — line numbers will be wrong. ' +
-            'Put waypoint() BEFORE react() in your vite plugins array.',
+            'Put waipoint() BEFORE react() in your vite plugins array.',
         )
       }
       const result = await transformCode(code, id, root)
@@ -59,7 +59,7 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
         const overlayOpts: Record<string, unknown> = {}
         if (options.copyKey !== undefined) overlayOpts.copyKey = options.copyKey
         const optsSnippet = Object.keys(overlayOpts).length
-          ? `window.__WAYPOINT_OPTS__=Object.assign(window.__WAYPOINT_OPTS__||{},${JSON.stringify(overlayOpts)});`
+          ? `window.__WAIPOINT_OPTS__=Object.assign(window.__WAIPOINT_OPTS__||{},${JSON.stringify(overlayOpts)});`
           : ''
         return [
           {
@@ -77,5 +77,5 @@ export const factory: UnpluginFactory<WaypointOptions | undefined> = (options = 
   }
 }
 
-export const waypoint = /* #__PURE__ */ createUnplugin(factory)
-export default waypoint
+export const waipoint = /* #__PURE__ */ createUnplugin(factory)
+export default waipoint

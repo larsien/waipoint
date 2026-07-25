@@ -23,15 +23,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.waipoint.android.Waypoint
+import dev.waipoint.android.Waipoint
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                // The one line a Waypoint user writes.
-                Waypoint {
+                // The one line a wAIpoint user writes.
+                Waipoint {
                     DemoScreen()
                 }
             }
@@ -50,13 +50,13 @@ fun DemoScreen() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                text = "Waypoint demo",
+                text = "wAIpoint demo",
                 style = MaterialTheme.typography.headlineSmall,
             )
             Text(
                 text = "Long-press anything for half a second — its source reference " +
                     "is copied instantly. Double-tap the top-right corner to toggle " +
-                    "Waypoint off.",
+                    "wAIpoint off.",
                 style = MaterialTheme.typography.bodyMedium,
             )
 

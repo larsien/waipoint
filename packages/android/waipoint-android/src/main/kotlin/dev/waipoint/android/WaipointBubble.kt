@@ -63,8 +63,8 @@ private val CopiedColor = Color(0xFF7EE787)
  * (it just keeps the tap from dismissing); tapping anywhere else dismisses at once.
  */
 @Composable
-internal fun WaypointBubble(
-    target: WaypointTarget,
+internal fun WaipointBubble(
+    target: WaipointTarget,
     rootCoordinates: LayoutCoordinates?,
     onDismiss: () -> Unit,
 ) {
@@ -87,7 +87,7 @@ internal fun WaypointBubble(
     // then linger and start the fade.
     LaunchedEffect(target) {
         clipboard.setClipEntry(
-            ClipEntry(ClipData.newPlainText("Waypoint", target.reference)),
+            ClipEntry(ClipData.newPlainText("Waipoint", target.reference)),
         )
         delay(COPIED_MILLIS)
         fading = true
@@ -99,7 +99,7 @@ internal fun WaypointBubble(
         targetValue = if (fading || bubbleSize == IntSize.Zero) 0f else 1f,
         animationSpec = tween(FADE_MILLIS),
         finishedListener = { if (fading) onDismiss() },
-        label = "waypointBubbleAlpha",
+        label = "waipointBubbleAlpha",
     )
 
     Box(
@@ -152,10 +152,10 @@ internal fun WaypointBubble(
 
 /**
  * A brief, self-dismissing toast shown at the top of the screen when the corner
- * toggle flips Waypoint on or off. Rendered inside the overlay's `Box`.
+ * toggle flips Waipoint on or off. Rendered inside the overlay's `Box`.
  */
 @Composable
-internal fun BoxScope.WaypointNotice(text: String) {
+internal fun BoxScope.WaipointNotice(text: String) {
     Box(
         modifier = Modifier
             .align(Alignment.TopCenter)

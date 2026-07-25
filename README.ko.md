@@ -41,10 +41,10 @@ pnpm add -D waipoint
 ```
 
 ```ts
-// vite.config.ts — waypoint()가 react()보다 앞에 와야 한다
-import waypoint from 'waipoint/vite'
+// vite.config.ts — waipoint()가 react()보다 앞에 와야 한다
+import waipoint from 'waipoint/vite'
 export default defineConfig({
-  plugins: [waypoint(), react()],
+  plugins: [waipoint(), react()],
 })
 ```
 
@@ -54,9 +54,9 @@ export default defineConfig({
 
 ```ts
 // vite.config.ts
-import waypoint from 'waipoint/vite'
+import waipoint from 'waipoint/vite'
 export default defineConfig({
-  plugins: [waypoint(), vue()],
+  plugins: [waipoint(), vue()],
 })
 ```
 
@@ -67,8 +67,8 @@ Vue SFC는 프로젝트에 이미 있는 `vue/compiler-sfc`로 파싱한다. 추
 
 ```js
 // next.config.mjs
-import { withWaypoint } from 'waipoint/next'
-export default withWaypoint(nextConfig)
+import { withWaipoint } from 'waipoint/next'
+export default withWaipoint(nextConfig)
 ```
 
 래퍼 하나로 두 번들러 모두 커버. Turbopack에는 클라이언트 엔트리 훅이 없어서
@@ -93,7 +93,7 @@ dependencies:
 ```
 
 ```dart
-runApp(WaypointOverlay(child: MyApp()));  // 디버그 빌드 전용, 릴리스에선 no-op
+runApp(WaipointOverlay(child: MyApp()));  // 디버그 빌드 전용, 릴리스에선 no-op
 ```
 
 ### Android (Jetpack Compose)
@@ -111,7 +111,7 @@ releaseImplementation(project(":waipoint-android-noop"))
 ```
 
 ```kotlin
-setContent { Waypoint { App() } }
+setContent { Waipoint { App() } }
 ```
 
 ## 제거하기
@@ -127,7 +127,7 @@ rm -rf .claude/skills/waipoint
 rm -f instrumentation-client.ts src/instrumentation-client.ts   # waipoint init이 만든 경우만
 ```
 
-그다음 Vite plugins 배열에서 `waypoint()`를 빼거나, Next 설정의 래퍼를 풀면 된다
+그다음 Vite plugins 배열에서 `waipoint()`를 빼거나, Next 설정의 래퍼를 풀면 된다
 (`export default nextConfig`). 원래 쓰던 `instrumentation-client` 파일이 있었다면
 파일째 지우지 말고 `import 'waipoint/overlay'` 줄만 지운다.
 
@@ -138,7 +138,7 @@ rm -f instrumentation-client.ts src/instrumentation-client.ts   # waipoint init�
 ### Flutter
 
 `pubspec.yaml`에서 `waipoint` 항목 삭제, 앱 루트에서 import와
-`WaypointOverlay(...)` 래퍼 제거, `flutter pub get`.
+`WaipointOverlay(...)` 래퍼 제거, `flutter pub get`.
 
 ### Android (Compose)
 
@@ -158,10 +158,10 @@ rm -f instrumentation-client.ts src/instrumentation-client.ts   # waipoint init�
 | 마우스 이동 | 버블 사라짐 |
 | hover 중 ↑/↓ | 부모/자식 요소 선택 (미리보기 표시) |
 | Esc | 닫기 |
-| Ctrl/Cmd+Shift+W 또는 코너 리본 클릭 | waypoint on/off 토글 |
+| Ctrl/Cmd+Shift+W 또는 코너 리본 클릭 | waipoint on/off 토글 |
 | 코너 리본 우클릭 | 리본 숨김/표시 (숨겨도 그 자리에 있음 — 코너에 hover하면 35% 불투명도로 다시 나타난다. 사이트별로 기억되므로 직접 지우려면 `localStorage.removeItem('waipoint-ribbon-concealed')`) |
 
-복사 키는 설정 가능: `waypoint({ copyKey: 'x' })` (한 글자 또는 `'F9'` 같은
+복사 키는 설정 가능: `waipoint({ copyKey: 'x' })` (한 글자 또는 `'F9'` 같은
 `KeyboardEvent.code`). 입력창 타이핑은 절대 가로채지 않고, Cmd/Ctrl+C도 그대로 둔다.
 
 ### 웹 (터치)
@@ -219,7 +219,7 @@ rm -f instrumentation-client.ts src/instrumentation-client.ts   # waipoint init�
 Jetpack Compose.
 
 여기서 진행 예정: vanilla DOM · 테스트 셀렉터용 시맨틱 별칭
-(`waypoint="pricing.buy"`).
+(`waipoint="pricing.buy"`).
 
 **기여 환영 (가장 필요한 영역):** Android XML Views · React Native · SwiftUI ·
 브라우저 확장. 각각 독립된 플랫폼 어댑터다 — 오버레이 UX와 레퍼런스 포맷은 이미

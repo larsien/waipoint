@@ -20,16 +20,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-/** Delay a press has to be held before the waypoint bubble appears. */
+/** Delay a press has to be held before the waipoint bubble appears. */
 private const val LONG_PRESS_MILLIS = 500L
 
-/** Side of the top-right square that toggles Waypoint on a double tap. */
+/** Side of the top-right square that toggles Waipoint on a double tap. */
 private const val CORNER_TOGGLE_DP = 64
 
 /** How long the "waipoint on/off" toggle notice stays up. */
 private const val NOTICE_MILLIS = 900L
 
-/** Text of the toggle notice for the state Waypoint has just switched to. */
+/** Text of the toggle notice for the state Waipoint has just switched to. */
 internal fun toggleNotice(enabled: Boolean): String = if (enabled) "waipoint on" else "waipoint off"
 
 /**
@@ -39,7 +39,7 @@ internal fun toggleNotice(enabled: Boolean): String = if (enabled) "waipoint on"
  *
  * ```
  * setContent {
- *     Waypoint {
+ *     Waipoint {
  *         App()
  *     }
  * }
@@ -54,9 +54,9 @@ internal fun toggleNotice(enabled: Boolean): String = if (enabled) "waipoint on"
  * ```
  *
  * Long-pressing copies the reference immediately; the bubble is only a confirmation.
- * Double-tapping the top-right corner toggles Waypoint on and off.
+ * Double-tapping the top-right corner toggles Waipoint on and off.
  *
- * Waypoint never consumes pointer events: it observes them on
+ * Waipoint never consumes pointer events: it observes them on
  * [androidx.compose.ui.input.pointer.PointerEventPass.Initial] and leaves them for
  * your own click handlers, so wrapping the app cannot change its behaviour.
  */
@@ -67,7 +67,7 @@ internal fun toggleNotice(enabled: Boolean): String = if (enabled) "waipoint on"
 // placeholders in a running app.
 @OptIn(InternalComposeApi::class)
 @Composable
-public fun Waypoint(content: @Composable () -> Unit) {
+public fun Waipoint(content: @Composable () -> Unit) {
     // Despite the name, this is what makes the runtime *retain* the source
     // information the compiler emits: without it every group in the slot table comes
     // back with a null location and no reference can ever be resolved. It must be
@@ -82,7 +82,7 @@ public fun Waypoint(content: @Composable () -> Unit) {
 
     val density = LocalDensity.current
     var enabled by remember { mutableStateOf(true) }
-    var target by remember { mutableStateOf<WaypointTarget?>(null) }
+    var target by remember { mutableStateOf<WaipointTarget?>(null) }
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var noticeToken by remember { mutableIntStateOf(0) }
@@ -105,18 +105,18 @@ public fun Waypoint(content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .onGloballyPositioned { coordinates = it }
-            .waypointLongPress(LONG_PRESS_MILLIS) { offset ->
+            .waipointLongPress(LONG_PRESS_MILLIS) { offset ->
                 // Disabled: skip the whole hit test, including the costly asTree().
-                if (!enabledState.value) return@waypointLongPress
-                val root = coordinates ?: return@waypointLongPress
-                if (!root.isAttached) return@waypointLongPress
+                if (!enabledState.value) return@waipointLongPress
+                val root = coordinates ?: return@waipointLongPress
+                if (!root.isAttached) return@waipointLongPress
                 val inWindow = root.localToWindow(offset)
                 // asTree() walks the whole slot table and can take hundreds of
                 // milliseconds, so it runs here -- once per long press -- and never
                 // as part of composition.
                 findTargetAt(tables, inWindow)?.let { target = it }
             }
-            .waypointCornerDoubleTap(cornerPx) {
+            .waipointCornerDoubleTap(cornerPx) {
                 enabled = !enabled
                 if (!enabled) target = null
                 notice = toggleNotice(enabled)
@@ -132,7 +132,7 @@ public fun Waypoint(content: @Composable () -> Unit) {
 
         if (enabled) {
             target?.let { current ->
-                WaypointBubble(
+                WaipointBubble(
                     target = current,
                     rootCoordinates = coordinates,
                     onDismiss = { target = null },
@@ -140,6 +140,6 @@ public fun Waypoint(content: @Composable () -> Unit) {
             }
         }
 
-        notice?.let { WaypointNotice(it) }
+        notice?.let { WaipointNotice(it) }
     }
 }

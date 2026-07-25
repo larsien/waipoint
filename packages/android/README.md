@@ -36,7 +36,7 @@ Then wrap your content once:
 ```kotlin
 setContent {
     MaterialTheme {
-        Waypoint {
+        Waipoint {
             App()
         }
     }
@@ -47,7 +47,7 @@ That is the whole integration. No annotations, no compiler plugin, no build conf
 
 ## How it works
 
-1. `Waypoint` calls `Composer.collectParameterInformation()` **once**, which makes the
+1. `Waipoint` calls `Composer.collectParameterInformation()` **once**, which makes the
    runtime retain the source information the Compose compiler already emits into debug
    builds, and publishes a `CompositionData` set through `LocalInspectionTables`. It
    must be called exactly once: re-invoking it on later recompositions strips the
@@ -157,8 +157,8 @@ unzip -p ../../examples/compose/build/outputs/apk/release/example-release-unsign
   'classes*.dex' | strings | grep -o "dev/waipoint/android/[A-Za-z]*" | sort -u
 ```
 
-Debug lists `WaypointKt`, `WaypointBubbleKt`, `SlotTreeHitTestKt`, `LongPressKt`.
-Release lists only `WaypointKt` (the no-op) — no hit-testing code and no source file
+Debug lists `WaipointKt`, `WaipointBubbleKt`, `SlotTreeHitTestKt`, `LongPressKt`.
+Release lists only `WaipointKt` (the no-op) — no hit-testing code and no source file
 names.
 
 ## Layout

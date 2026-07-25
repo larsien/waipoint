@@ -1,6 +1,6 @@
 {
   "summary": {
-    "waypoint": {
+    "waipoint": {
       "inputTokens": 191363,
       "turns": 3,
       "correct": 5,
@@ -14,7 +14,7 @@
     }
   },
   "runs": {
-    "waypoint": [
+    "waipoint": [
       {
         "inputTokens": 255723,
         "turns": 4,
