@@ -26,11 +26,11 @@ private const val LONG_PRESS_MILLIS = 500L
 /** Side of the top-right square that toggles Waypoint on a double tap. */
 private const val CORNER_TOGGLE_DP = 64
 
-/** How long the "waypoint on/off" toggle notice stays up. */
+/** How long the "waipoint on/off" toggle notice stays up. */
 private const val NOTICE_MILLIS = 900L
 
 /** Text of the toggle notice for the state Waypoint has just switched to. */
-internal fun toggleNotice(enabled: Boolean): String = if (enabled) "waypoint on" else "waypoint off"
+internal fun toggleNotice(enabled: Boolean): String = if (enabled) "waipoint on" else "waipoint off"
 
 /**
  * Wraps your app so that long-pressing any UI element reveals a bubble with the

@@ -13,7 +13,7 @@ Text @ MainActivity.kt:63
 on its own. Paste it into Claude Code, Cursor, or whatever agent you are pairing with.
 No more "the icon at the top left of the login button" and three rounds of `grep`.
 
-Double-tap the top-right corner to toggle Waypoint off (and on again) when you just
+Double-tap the top-right corner to toggle wAIpoint off (and on again) when you just
 want to use the app.
 
 Debug builds only — the release artifact is a no-op that composes your content and
@@ -21,7 +21,7 @@ nothing else.
 
 ## Install
 
-Waypoint follows the LeakCanary pattern: the real implementation goes into debug
+wAIpoint follows the LeakCanary pattern: the real implementation goes into debug
 builds, an API-identical no-op goes into release builds.
 
 ```kotlin
@@ -56,7 +56,7 @@ That is the whole integration. No annotations, no compiler plugin, no build conf
    held for 500 ms without moving. It never consumes anything, so your own click
    handlers, scrolling, and gestures behave exactly as they did before.
 3. Only at that moment, `asTree()` (from `ui-tooling-data`) turns the recorded
-   compositions into a `Group` tree. Waypoint picks the deepest group whose bounds
+   compositions into a `Group` tree. wAIpoint picks the deepest group whose bounds
    contain the touch and whose source location belongs to application code, and copies
    the reference to the clipboard right away.
 4. The bubble is only a confirmation: it shows `Name @ File.kt:42` with a `✓ Copied`
@@ -64,7 +64,7 @@ That is the whole integration. No annotations, no compiler plugin, no build conf
    already happened); tapping anywhere else dismisses it at once.
 5. A separate observer watches the top-right 64 dp corner for a double tap (again
    observe-only, never consuming — a single tap still reaches the app) and toggles
-   detection on or off, showing a brief `waypoint on`/`waypoint off` notice. While
+   detection on or off, showing a brief `waipoint on`/`waipoint off` notice. While
    off, no long press is resolved.
 
 Compose stores only a *hash* of the package name, so framework code is filtered by
@@ -97,7 +97,7 @@ configuration is needed. If your app explicitly sets
 composeCompiler { includeSourceInformation = false }
 ```
 
-then no locations exist in the slot table and Waypoint cannot resolve anything —
+then no locations exist in the slot table and wAIpoint cannot resolve anything —
 remove that line for debug builds.
 
 `@UiToolingDataApi` is an unstable API. It is opted into in exactly one file
@@ -106,14 +106,14 @@ up first.
 
 ## Known behaviour
 
-- Waypoint reports the **deepest** application-code composable under your finger. On
+- wAIpoint reports the **deepest** application-code composable under your finger. On
   a `Button { Text("Primary") }`, that is the `Text` call — the same line you would
   want to edit anyway.
-- Because Waypoint never consumes the gesture, long-pressing a button still triggers
-  that button's `onClick` when you lift your finger. This is deliberate: Waypoint only
+- Because wAIpoint never consumes the gesture, long-pressing a button still triggers
+  that button's `onClick` when you lift your finger. This is deliberate: wAIpoint only
   copies, and only ever from a long press it observed — it never blocks the app.
 - `sourceFile` is a bare file name (`LoginScreen.kt`), not a path — that is all
-  Compose records. The Waypoint skill resolves it with a single `Glob`.
+  Compose records. The wAIpoint skill resolves it with a single `Glob`.
 - An app whose own package is literally `dev.waipoint.android` would be filtered out
   as framework code.
 
@@ -147,7 +147,7 @@ adb shell am start -n dev.waipoint.example/.MainActivity
 Long-press the "Primary" button for half a second: a bubble reading
 `Text @ MainActivity.kt:63` (plus `✓ Copied`) appears above an outlined button and
 that line is already on the clipboard — no tap needed. Double-tap the top-right
-corner to see `waypoint off`; long presses then do nothing until you double-tap it
+corner to see `waipoint off`; long presses then do nothing until you double-tap it
 again.
 
 Release builds must not contain the implementation:

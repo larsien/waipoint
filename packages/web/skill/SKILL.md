@@ -1,9 +1,9 @@
 ---
 name: waipoint
-description: Use when the user pastes a waypoint reference like `Name @ path/file.tsx:123` (component @ file:line) — open the source directly without searching. Also use to set up Waypoint in a project.
+description: Use when the user pastes a waypoint reference like `Name @ path/file.tsx:123` (component @ file:line) — open the source directly without searching. Also use to set up wAIpoint in a project.
 ---
 
-# Waypoint
+# wAIpoint
 
 A waypoint reference is `Name @ path:line`, copied from a running app by pointing
 at a UI element. It replaces screenshots, DOM dumps, and positional descriptions.
@@ -21,7 +21,7 @@ at a UI element. It replaces screenshots, DOM dumps, and positional descriptions
 
 ## New components during vibe coding
 
-Nothing to register. Waypoint injects references at build time — any component
+Nothing to register. wAIpoint injects references at build time — any component
 you create is automatically addressable on the next dev-server refresh.
 
 ## Setup ("add waypoint", "waypoint 설정")
@@ -47,5 +47,5 @@ Manual:
   `releaseImplementation("io.github.larsien:waipoint-android-noop:0.2.0")`,
   then wrap the root composable: `setContent { Waypoint { App() } }`.
 
-Waypoint is dev/debug-only by default. Never enable `force` in production
+wAIpoint is dev/debug-only by default. Never enable `force` in production
 unless the user explicitly asks; paths are always project-relative.

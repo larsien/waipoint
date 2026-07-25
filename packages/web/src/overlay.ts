@@ -97,7 +97,7 @@ function init(): void {
     </style>
     <div class="outline"></div>
     <div class="bubble" role="button" tabindex="0"></div>
-    <div class="ribbon" title="waypoint — click: on/off, right-click: hide ribbon">WAYPOINT</div>
+    <div class="ribbon" title="wAIpoint — click: on/off, right-click: hide ribbon">WAIPOINT</div>
     <div class="notice"></div>
   `
   const outlineEl = shadow.querySelector('.outline') as HTMLElement
@@ -272,10 +272,12 @@ function init(): void {
     enabled = v
     if (!enabled) hideAll()
     ribbonEl.classList.toggle('off', !enabled)
-    showNotice(enabled ? 'waypoint on' : 'waypoint off')
+    showNotice(enabled ? 'waipoint on' : 'waipoint off')
   }
 
-  const RIBBON_KEY = 'waypoint-ribbon-concealed'
+  // renamed with the package: an old concealed flag is dropped, which is the
+  // kinder default — a ribbon hidden under the previous name was unfindable
+  const RIBBON_KEY = 'waipoint-ribbon-concealed'
   if (localStorage.getItem(RIBBON_KEY) === '1') ribbonEl.classList.add('concealed')
 
   ribbonEl.addEventListener('click', () => setEnabled(!enabled))

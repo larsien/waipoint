@@ -118,7 +118,7 @@ class _WaypointDetectorState extends State<_WaypointDetector> {
     _noticeTimer?.cancel();
     setState(() {
       _enabled = !_enabled;
-      _notice = _enabled ? 'waypoint on' : 'waypoint off';
+      _notice = _enabled ? 'waipoint on' : 'waipoint off';
       if (!_enabled) {
         _bubbleTarget = null;
         _bubbleRef = null;

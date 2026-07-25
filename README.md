@@ -132,7 +132,7 @@ Then drop `waypoint()` from your Vite plugins array, or unwrap the Next config
 own, delete just the `import 'waipoint/overlay'` line instead of the file.
 
 The overlay remembers one thing per site, whether the corner ribbon is hidden.
-Clear it with `localStorage.removeItem('waypoint-ribbon-concealed')` in the
+Clear it with `localStorage.removeItem('waipoint-ribbon-concealed')` in the
 console, or leave it — it is inert once the package is gone.
 
 ### Flutter
@@ -158,8 +158,8 @@ composable (`setContent { App() }`). If you installed to the local Maven cache,
 | Move the mouse | dismisses the bubble |
 | ↑/↓ while hovering | select parent / child element (shows a preview) |
 | Esc | dismiss |
-| Ctrl/Cmd+Shift+W or click the corner ribbon | toggle waypoint on/off |
-| Right-click the corner ribbon | hide/show the ribbon (hidden = transparent but still there; hover the corner to bring it back at 35% opacity — the setting is remembered per site, so clearing it by hand means `localStorage.removeItem('waypoint-ribbon-concealed')`) |
+| Ctrl/Cmd+Shift+W or click the corner ribbon | toggle waipoint on/off |
+| Right-click the corner ribbon | hide/show the ribbon (hidden = transparent but still there; hover the corner to bring it back at 35% opacity — the setting is remembered per site, so clearing it by hand means `localStorage.removeItem('waipoint-ribbon-concealed')`) |
 
 The copy key is configurable: `waypoint({ copyKey: 'x' })` (single character or
 a `KeyboardEvent.code` like `'F9'`). Typing in inputs is never hijacked, and

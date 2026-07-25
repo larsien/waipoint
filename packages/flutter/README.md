@@ -11,7 +11,7 @@ PricingCard @ src/pricing_card.dart:12
 Paste that into Claude Code, Cursor, or any AI agent. It opens the exact file
 and line — no "the icon above the login button on the left" and no grep.
 
-Other inspectors copy context. Waypoint replaces it with a reference.
+Other inspectors copy context. wAIpoint replaces it with a reference.
 
 ## Setup
 
@@ -37,7 +37,7 @@ mouse or a finger, including Flutter Web on a laptop vs. a phone.
 2. Press **C** — the reference is resolved and copied, with a "✓ Copied" bubble.
 3. Press **C** again — cycle to the next widget stacked underneath the cursor
    (a card, then its row, then the list…). Moving the mouse resets the cycle.
-4. **Cmd/Ctrl+Shift+W** toggles Waypoint on/off.
+4. **Cmd/Ctrl+Shift+W** toggles wAIpoint on/off.
 
 `C` is ignored while a text field is focused (so you can still type), and
 `Cmd/Ctrl+C` always falls through to the platform's own copy.
@@ -46,11 +46,11 @@ mouse or a finger, including Flutter Web on a laptop vs. a phone.
 
 1. **Long-press** any widget for 500ms — the reference is copied immediately.
 2. A "✓ Copied" bubble confirms it, then fades. Tap elsewhere to dismiss early.
-3. **Double-tap the top-right corner** toggles Waypoint on/off.
+3. **Double-tap the top-right corner** toggles wAIpoint on/off.
 
 Nothing branches on `kIsWeb` or `Platform`. Hover events come only from a mouse
 or stylus and long-presses only from touch, so each device naturally lands on
-its own path. Waypoint observes input with a raw `Listener` and a passive
+its own path. wAIpoint observes input with a raw `Listener` and a passive
 `HardwareKeyboard` handler that never consumes keys, so it never enters the
 gesture arena and never steals a shortcut: your app's taps, drags, scrolls,
 long-presses and keys all keep working exactly as before.
@@ -89,7 +89,7 @@ app's own strings do. See Verification below to reproduce.
 ## Requirements
 
 - Flutter >= 3.22
-- A debug build. Waypoint reads widget creation locations, which require
+- A debug build. wAIpoint reads widget creation locations, which require
   `--track-widget-creation` — enabled by default for debug builds by the
   Flutter tool.
 
@@ -99,7 +99,7 @@ after adding the wrapper (a hot *reload* does not re-run `main`).
 
 ## How it works
 
-Debug builds record a creation location for every widget. Waypoint:
+Debug builds record a creation location for every widget. wAIpoint:
 
 1. Hit-tests your widget tree geometrically at the press point (the same
    algorithm the framework's own `WidgetInspector` uses, so thin widgets and
@@ -122,14 +122,14 @@ Two upstream details worth recording, both verified against the Flutter source:
 
 - There is **no** public `getSelectedLocalWidget` in any Flutter release. The
   public entry points are `getSelectedWidget` (raw hit) and
-  `getSelectedSummaryWidget` (nearest local-project ancestor). Waypoint uses
+  `getSelectedSummaryWidget` (nearest local-project ancestor). wAIpoint uses
   neither, because both mutate global selection state and retain objects in a
   group that can only be freed through the `@protected` `disposeGroup`.
 - The framework's own `createdByLocalProject` flag is **not** reliable here.
   Unless a DevTools client has called `setPubRootDirectories`, it falls back to
   the heuristic `!file.contains('packages/flutter/')` (carrying a TODO
   upstream), which misfires for any project living under a `packages/flutter/`
-  directory. Waypoint instead anchors on the creation location of your own
+  directory. wAIpoint instead anchors on the creation location of your own
   `WaypointOverlay(...)` call, which is by definition in your project, and
   derives the `<project>/lib/` prefix from it.
 
@@ -153,12 +153,12 @@ flutter test             # expect: All tests passed!
 
 # 2. Live long-press flow
 cd ../../examples/flutter
-flutter create --platforms=ios,android,macos --project-name waypoint_example .
+flutter create --platforms=ios,android,macos --project-name waipoint_example .
 flutter run
 #   touch (device / simulator):
 #   - long-press a PricingCard  -> "✓ Copied", bubble shows `... @ main.dart:<line>`
 #   - tap outside               -> dismisses
-#   - double-tap top-right      -> "waypoint off" / "waypoint on"
+#   - double-tap top-right      -> "waipoint off" / "waipoint on"
 #   - tap "Tapped N times"      -> counter still increments (gestures intact)
 #   - scroll the list           -> no bubble (drag cancels the press)
 #   mouse (macOS / web):

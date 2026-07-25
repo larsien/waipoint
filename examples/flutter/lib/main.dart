@@ -14,7 +14,7 @@ class DemoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Waypoint demo',
+      title: 'wAIpoint demo',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF3D5AFE),
@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Waypoint demo')),
+      appBar: AppBar(title: const Text('wAIpoint demo')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
             highlighted: true,
           ),
           const SizedBox(height: 24),
-          // Proof that Waypoint never steals the app's own gestures.
+          // Proof that wAIpoint never steals the app's own gestures.
           FilledButton(
             onPressed: () => setState(() => _count++),
             child: Text('Tapped $_count times'),

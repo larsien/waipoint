@@ -17,7 +17,7 @@
     "id": "tagline",
     "edit": "Change the italic tagline to bold",
     "waypoint": "Header @ src/components/Header.tsx:5",
-    "natural": "At the top of the page under the big Waypoint title there's an italic sentence about tokens — make it bold instead of italic",
+    "natural": "At the top of the page under the big wAIpoint title there's an italic sentence about tokens — make it bold instead of italic",
     "expectFile": "src/components/Header.tsx"
   },
   {
