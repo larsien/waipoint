@@ -85,6 +85,9 @@ function init(): void {
       }
       .ribbon.off { background: #64748b; }
       .ribbon.concealed { opacity: 0; } /* invisible but still clickable */
+      /* without this a concealed ribbon is unfindable: it survives reloads and
+         reinstalls, and the only way back was devtools */
+      .ribbon.concealed:hover { opacity: 0.35; }
       .notice {
         position: fixed; top: 48px; right: 8px; z-index: 2147483647;
         pointer-events: none; display: none;
@@ -280,7 +283,7 @@ function init(): void {
     e.preventDefault()
     const concealed = ribbonEl.classList.toggle('concealed')
     localStorage.setItem(RIBBON_KEY, concealed ? '1' : '0')
-    showNotice(concealed ? 'ribbon hidden (still clickable)' : 'ribbon shown')
+    showNotice(concealed ? 'ribbon hidden — hover the corner to find it' : 'ribbon shown')
   })
 
   // --- events (never intercept app events except while bubble is open) ----

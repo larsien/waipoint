@@ -154,7 +154,7 @@ rm -f instrumentation-client.ts src/instrumentation-client.ts   # waipoint init�
 | hover 중 ↑/↓ | 부모/자식 요소 선택 (미리보기 표시) |
 | Esc | 닫기 |
 | Ctrl/Cmd+Shift+W 또는 코너 리본 클릭 | waypoint on/off 토글 |
-| 코너 리본 우클릭 | 리본 숨김/표시 (숨겨도 클릭은 가능, 사이트별로 기억) |
+| 코너 리본 우클릭 | 리본 숨김/표시 (숨겨도 그 자리에 있음 — 코너에 hover하면 35% 불투명도로 다시 나타난다. 사이트별로 기억되므로 직접 지우려면 `localStorage.removeItem('waypoint-ribbon-concealed')`) |
 
 복사 키는 설정 가능: `waypoint({ copyKey: 'x' })` (한 글자 또는 `'F9'` 같은
 `KeyboardEvent.code`). 입력창 타이핑은 절대 가로채지 않고, Cmd/Ctrl+C도 그대로 둔다.

@@ -159,7 +159,7 @@ composable (`setContent { App() }`). If you installed to the local Maven cache,
 | ↑/↓ while hovering | select parent / child element (shows a preview) |
 | Esc | dismiss |
 | Ctrl/Cmd+Shift+W or click the corner ribbon | toggle waypoint on/off |
-| Right-click the corner ribbon | hide/show the ribbon (hidden = invisible but still clickable; remembered per site) |
+| Right-click the corner ribbon | hide/show the ribbon (hidden = transparent but still there; hover the corner to bring it back at 35% opacity — the setting is remembered per site, so clearing it by hand means `localStorage.removeItem('waypoint-ribbon-concealed')`) |
 
 The copy key is configurable: `waypoint({ copyKey: 'x' })` (single character or
 a `KeyboardEvent.code` like `'F9'`). Typing in inputs is never hijacked, and
