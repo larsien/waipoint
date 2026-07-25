@@ -6,8 +6,7 @@
 [![pub](https://img.shields.io/pub/v/waipoint)](https://pub.dev/packages/waipoint)
 [![license](https://img.shields.io/npm/l/waipoint)](LICENSE)
 
-*Package id: `waipoint` — brand styled **wAIpoint**. On npm and pub.dev today;
-Compose installs from source until Maven Central lands.*
+*Package id: `waipoint` — brand styled **wAIpoint**.*
 *[한국어 문서](README.ko.md)*
 
 **From "that button" to `PricingCard.tsx:6` in one keystroke.**
@@ -50,6 +49,21 @@ input device rather than the platform.
 **Your agent already knows what to do with it.** `npx waipoint init` installs a
 Claude Code skill, so a pasted reference opens that file at that line instead of
 starting a search.
+
+## Platforms
+
+| Platform | Get it | Status |
+|---|---|---|
+| React / JSX + Vite | `pnpm add -D waipoint` | shipped |
+| Vue SFC + Vite | `pnpm add -D waipoint` | shipped |
+| Svelte + Vite | `pnpm add -D waipoint` | shipped — no transform needed |
+| Next.js (Turbopack **and** webpack) | `pnpm add -D waipoint` | shipped |
+| Flutter — mobile, desktop, web | `flutter pub add waipoint` | shipped |
+| Jetpack Compose | build from `packages/android` | Maven Central pending |
+| Vanilla DOM · React Native · SwiftUI · Android XML Views | — | [help wanted](#contributing) |
+
+One npm package covers every web framework; the plugin picks the right transform
+per file type.
 
 ## Quick start
 
@@ -197,14 +211,7 @@ fades back in at 35% so you can always find it again. The choice is remembered
 per site; to reset it by hand, run
 `localStorage.removeItem('waipoint-ribbon-concealed')` in the console.
 
-The copy key is configurable: `waipoint({ copyKey: 'x' })` (single character or
-a `KeyboardEvent.code` like `'F9'`). Typing in inputs is never hijacked, and
-Cmd/Ctrl+C stays native.
-
-`waipoint({ force: true })` runs the transform in production builds too. It
-exists for staging environments you want to point at; paths stay
-project-relative either way, but this is the one setting that puts references in
-a build your users can see.
+Typing in inputs is never hijacked, and Cmd/Ctrl+C stays native.
 
 ### Web (touch)
 
@@ -227,6 +234,17 @@ gestures and shortcuts keep working (debug-only tradeoff).
 
 Long-press 500ms → copied immediately, "✓ Copied" bubble fades on its own;
 double-tap the top-right corner to toggle.
+
+## Options
+
+Web only — `waipoint(options)` for Vite, `withWaipoint(nextConfig, options)` for
+Next. The Flutter and Compose wrappers take no configuration.
+
+| Option | Default | What it does |
+|---|---|---|
+| `copyKey` | `'c'` | Key that copies the hovered reference. A single character (`'x'`) or a `KeyboardEvent.code` (`'F9'`). |
+| `force` | `false` | Also transform production builds. For a staging environment you want to point at — the one setting that puts references in a build your users can see. |
+| `root` | `process.cwd()` | Project root that paths are relativized against. Set it when the build runs somewhere other than the project root; absolute paths are never emitted either way. |
 
 ## How it works
 

@@ -6,8 +6,7 @@
 [![pub](https://img.shields.io/pub/v/waipoint)](https://pub.dev/packages/waipoint)
 [![license](https://img.shields.io/npm/l/waipoint)](LICENSE)
 
-*패키지 id: `waipoint` — 브랜드 표기는 **wAIpoint**. npm·pub.dev 배포 완료,
-Compose는 Maven Central 배포 전까지 소스에서 설치.*
+*패키지 id: `waipoint` — 브랜드 표기는 **wAIpoint**.*
 *[English](README.md)*
 
 **"그 버튼"에서 `PricingCard.tsx:6`까지, 키 하나.**
@@ -44,6 +43,21 @@ Compose는 Maven Central 배포 전까지 소스에서 설치.*
 
 **에이전트가 이미 알아듣는다.** `npx waipoint init`이 Claude Code 스킬을 설치해서,
 붙여넣은 레퍼런스를 검색 없이 그 파일 그 줄로 바로 연다.
+
+## 지원 플랫폼
+
+| 플랫폼 | 설치 | 상태 |
+|---|---|---|
+| React / JSX + Vite | `pnpm add -D waipoint` | 배포됨 |
+| Vue SFC + Vite | `pnpm add -D waipoint` | 배포됨 |
+| Svelte + Vite | `pnpm add -D waipoint` | 배포됨 — 트랜스폼 불필요 |
+| Next.js (Turbopack **및** webpack) | `pnpm add -D waipoint` | 배포됨 |
+| Flutter — 모바일·데스크탑·웹 | `flutter pub add waipoint` | 배포됨 |
+| Jetpack Compose | `packages/android`에서 빌드 | Maven Central 대기 |
+| vanilla DOM · React Native · SwiftUI · Android XML Views | — | [기여 환영](#기여하기) |
+
+웹 프레임워크는 npm 패키지 하나로 전부 커버한다. 플러그인이 파일 종류에 맞는
+트랜스폼을 알아서 고른다.
 
 ## 빠른 시작
 
@@ -185,12 +199,7 @@ rm -f instrumentation-client.ts src/instrumentation-client.ts   # waipoint init�
 직접 초기화하려면 콘솔에서
 `localStorage.removeItem('waipoint-ribbon-concealed')`를 실행한다.
 
-복사 키는 설정 가능: `waipoint({ copyKey: 'x' })` (한 글자 또는 `'F9'` 같은
-`KeyboardEvent.code`). 입력창 타이핑은 절대 가로채지 않고, Cmd/Ctrl+C도 그대로 둔다.
-
-`waipoint({ force: true })`는 프로덕션 빌드에서도 트랜스폼을 돌린다. 가리켜 보고
-싶은 스테이징 환경용 옵션이다. 경로는 어느 쪽이든 프로젝트 상대 경로지만, 사용자가
-볼 수 있는 빌드에 레퍼런스를 넣는 유일한 설정이라는 점은 알고 써야 한다.
+입력창 타이핑은 절대 가로채지 않고, Cmd/Ctrl+C도 그대로 둔다.
 
 ### 웹 (터치)
 
@@ -212,6 +221,17 @@ rm -f instrumentation-client.ts src/instrumentation-client.ts   # waipoint init�
 
 500ms 롱프레스 → 즉시 복사, "✓ Copied" 버블은 알아서 사라짐. 우상단 코너
 더블탭으로 토글.
+
+## 옵션
+
+웹 전용 — Vite는 `waipoint(options)`, Next는 `withWaipoint(nextConfig, options)`.
+Flutter·Compose 래퍼는 설정을 받지 않는다.
+
+| 옵션 | 기본값 | 설명 |
+|---|---|---|
+| `copyKey` | `'c'` | 레퍼런스를 복사하는 키. 한 글자(`'x'`) 또는 `KeyboardEvent.code`(`'F9'`) |
+| `force` | `false` | 프로덕션 빌드에서도 트랜스폼. 가리켜 보고 싶은 스테이징 환경용 — 사용자가 볼 수 있는 빌드에 레퍼런스를 넣는 유일한 설정 |
+| `root` | `process.cwd()` | 경로를 상대화할 기준 루트. 빌드가 프로젝트 루트가 아닌 곳에서 돌 때 지정. 어느 쪽이든 절대 경로는 절대 나가지 않는다 |
 
 ## 동작 원리
 

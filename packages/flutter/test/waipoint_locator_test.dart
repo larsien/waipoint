@@ -123,6 +123,41 @@ void main() {
       );
     });
 
+    test('Flutter Web: resolves the app\'s own code under the DDC scheme', () {
+      // On the web the anchor derived from the WaipointOverlay call site is the
+      // bare '/lib/' prefix, because DDC serves the app rooted at the scheme.
+      final WaipointRef? ref = WaipointLocator.parseInspectorNode(
+        _node(
+          description: 'PricingCard',
+          file: 'org-dartlang-app:///lib/src/pricing_card.dart',
+          line: 12,
+        ),
+        libRoot: '/lib/',
+      );
+      expect(ref, isNotNull);
+      expect(ref!.path, 'src/pricing_card.dart');
+      expect(ref.path, isNot(contains('org-dartlang-app')));
+    });
+
+    test('Flutter Web: a package widget is not the developer\'s own code', () {
+      // The Flutter analogue of pointing at a design-system button: DDC serves
+      // every dependency under /packages/, which the '/lib/' anchor excludes,
+      // so resolution keeps walking up to the call site in the app itself.
+      for (final String file in <String>[
+        'org-dartlang-app:///packages/some_design_system/src/button.dart',
+        'org-dartlang-app:///packages/flutter/src/material/ink_well.dart',
+      ]) {
+        expect(
+          WaipointLocator.parseInspectorNode(
+            _node(description: 'Button', file: file, line: 40),
+            libRoot: '/lib/',
+          ),
+          isNull,
+          reason: '$file must not count as local',
+        );
+      }
+    });
+
     test('without an anchor, still rejects framework and pub-cache roots', () {
       expect(
         WaipointLocator.parseInspectorNode(_node(
