@@ -1,30 +1,55 @@
 # wAIpoint
 
-> **Your tokens are precious. Point, don't describe.**
+> **Point, don't describe.**
 
 [![npm](https://img.shields.io/npm/v/waipoint)](https://www.npmjs.com/package/waipoint)
+[![pub](https://img.shields.io/pub/v/waipoint)](https://pub.dev/packages/waipoint)
 [![license](https://img.shields.io/npm/l/waipoint)](LICENSE)
 
-*Package id: `waipoint` — brand styled **wAIpoint**. On npm today; Flutter and
-Compose install from source until pub.dev and Maven Central land.*
+*Package id: `waipoint` — brand styled **wAIpoint**. On npm and pub.dev today;
+Compose installs from source until Maven Central lands.*
 *[한국어 문서](README.ko.md)*
 
-Point at a UI element in your running app. Get `Name @ file:line` on your
-clipboard. Paste it to your AI coding agent. Done — no screenshots, no DOM
-dumps, no "the button on the left below the header".
+**From "that button" to `PricingCard.tsx:6` in one keystroke.**
 
-```
-hover + press C  →  ┌────────────────────────────────────────────────┐
-                    │ PricingCard @ src/components/PricingCard.tsx:6 │  ✓ Copied
-                    └────────────────────────────────────────────────┘
-paste to AI      →  agent opens the exact file at the exact line. One tool call.
-```
+**Hover it. Press C. Paste.** That is the whole product. `Name @ file:line`
+lands on your clipboard and goes straight to your AI coding agent, which opens
+that file at that line in one tool call — no screenshots, no DOM dumps, no "the
+button on the left below the header".
 
-Other inspectors copy context. wAIpoint replaces it with a reference.
+![Hovering an element in a running app and pressing C to copy its source reference](docs/demo.gif)
 
-- **Zero code changes** — references are injected at build time (dev only)
-- **Debug/dev builds only** by default; release builds are untouched (opt-in `force` exists, paths are always project-relative)
-- **Made for vibe coders** — ships a Claude Code skill so your agent knows to open the reference directly instead of searching
+Other inspectors copy context — markup, computed styles, a screenshot. wAIpoint
+copies an address. On the same five edit tasks that is
+[**40% fewer input tokens and half the turns**](#why-references-beat-context).
+
+## What makes it different
+
+**It doesn't hand you the wrong element.** Overlapping elements are where every
+inspector loses your trust. Press **C** again and it copies the *next* one down
+— no select-then-copy dance, every press puts a fresh reference on the
+clipboard, and the stack wraps around. ↑/↓ (or the wheel over the bubble) walks
+parent and child with a preview when the thing you want isn't in that stack at
+all.
+
+**Nothing lands in your source.** `data-wp` is injected during the build and
+never written to disk. Uninstalling is undoing the setup — no codemod to run, no
+attributes to strip out afterwards.
+
+**Release builds don't ship it, and you can check.** Compose gets a separate
+no-op artifact, Flutter guards on a `kDebugMode` constant so the tree shaker
+removes the implementation, and the web plugin skips production builds unless
+you deliberately pass `force`. `packages/android/README.md` has the dex grep
+that shows exactly what survives.
+
+**Two gestures, six platforms.** Where there is a mouse: hover + **C**. Where
+there is touch: 500 ms long-press. React/JSX, Vue, Svelte, Next, Flutter, and
+Jetpack Compose all behave the same way, because the interaction follows the
+input device rather than the platform.
+
+**Your agent already knows what to do with it.** `npx waipoint init` installs a
+Claude Code skill, so a pasted reference opens that file at that line instead of
+starting a search.
 
 ## Quick start
 
@@ -85,13 +110,8 @@ source locations; the overlay picks them up automatically.
 
 ### Flutter
 
-Not on pub.dev yet — use a path/git dependency:
-
-```yaml
-# pubspec.yaml
-dependencies:
-  waipoint:
-    path: ../waipoint/packages/flutter   # or a git dependency
+```bash
+flutter pub add waipoint
 ```
 
 ```dart
@@ -159,16 +179,32 @@ composable (`setContent { App() }`). If you installed to the local Maven cache,
 |---|---|
 | Hover an element | outline appears instantly |
 | **C** while hovering | copies `Name @ file:line` + shows "✓ Copied" |
-| **C** again (without moving) | copies the next overlapping widget under the cursor |
+| **C** again (without moving) | copies the *next* element in the stack under the cursor — each press is a new copy, and the stack wraps |
 | Move the mouse | dismisses the bubble |
-| ↑/↓ while hovering | select parent / child element (shows a preview) |
+| ↑/↓ while hovering | walk to the parent / back down to the child (preview only — **C** copies) |
+| Wheel over the bubble | the same parent/child walk; the page does not scroll |
+| Click the bubble | copies whatever is previewed |
 | Esc | dismiss |
-| Ctrl/Cmd+Shift+W or click the corner ribbon | toggle waipoint on/off |
-| Right-click the corner ribbon | hide/show the ribbon (hidden = transparent but still there; hover the corner to bring it back at 35% opacity — the setting is remembered per site, so clearing it by hand means `localStorage.removeItem('waipoint-ribbon-concealed')`) |
+| Ctrl/Cmd+Shift+W, or click the ribbon | turn wAIpoint off and on — a `waipoint off` notice confirms it, and the ribbon dims while it is off |
+| Right-click the ribbon | conceal the ribbon itself |
+
+The ribbon is the small diagonal **WAIPOINT** tag in the top-right corner. It is
+the whole control surface: click toggles detection, right-click makes the tag
+invisible when it is in the way of your own UI.
+
+A concealed ribbon is still there and still clickable — hover that corner and it
+fades back in at 35% so you can always find it again. The choice is remembered
+per site; to reset it by hand, run
+`localStorage.removeItem('waipoint-ribbon-concealed')` in the console.
 
 The copy key is configurable: `waipoint({ copyKey: 'x' })` (single character or
 a `KeyboardEvent.code` like `'F9'`). Typing in inputs is never hijacked, and
 Cmd/Ctrl+C stays native.
+
+`waipoint({ force: true })` runs the transform in production builds too. It
+exists for staging environments you want to point at; paths stay
+project-relative either way, but this is the one setting that puts references in
+a build your users can see.
 
 ### Web (touch)
 

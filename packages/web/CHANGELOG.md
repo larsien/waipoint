@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.1.0
+
+**Design-system components are reachable now.** Pointing at a shadcn/Radix
+`<Button>` used to outline the layout rail around it instead — off by one
+element, and the reference opened the wrong line.
+
+The cause was that only lowercase JSX names were tagged. A polymorphic component
+renders its host through a variable tag:
+
+```tsx
+const Comp = asChild ? Slot : "button"
+return <Comp className={...} {...props} />
+```
+
+There is no lowercase JSX name anywhere in that file, so the rendered `<button>`
+carried no reference at all and the overlay walked up to the nearest tagged
+ancestor — whatever `<div>` happened to wrap it. Every design system built on
+this pattern (shadcn, Radix, Chakra, Mantine, styled-components' `as`) was
+affected the same way.
+
+Components and member expressions (`<Button>`, `<Card.Body>`) are now tagged
+too. As a prop, `data-wp` rides `{...props}` down to the real host element, so
+the DOM node ends up with the reference of the line you would actually edit.
+
+`data-wp` is also emitted *before* any spread rather than after it, so a
+forwarded call site overrides the tag a component put on its own host: pointing
+at a `<Button>` in your page resolves to your page, not to the design system's
+`button.tsx`.
+
+`<Fragment>` and `<React.Fragment>` are left alone — they accept only `key` and
+`children`, and anything else makes React log an invalid-prop warning.
+
+Existing references are unchanged; this only adds elements that had none.
+
 ## 1.0.0
 
 **Breaking — every exported identifier now spells the package name.**

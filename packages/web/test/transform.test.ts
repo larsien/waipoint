@@ -21,12 +21,59 @@ describe('transformCode', () => {
     expect(out!.code).toContain('data-wp="LoginButton@src/components/Button.tsx:4"')
   })
 
-  it('skips custom components and member expressions', async () => {
+  it('tags custom components and member expressions too', async () => {
     const code = 'export const A = () => <Card.Body><MyThing /><span /></Card.Body>'
     const out = await transformCode(code, FILE, ROOT)
-    const matches = out!.code.match(/data-wp=/g)
-    expect(matches).toHaveLength(1) // only <span>
+    // <Card.Body>, <MyThing> and <span> — a design-system component forwards the
+    // prop to whatever host element it renders, so the call site is reachable.
+    expect(out!.code.match(/data-wp=/g)).toHaveLength(3)
     expect(out!.code).toContain('A@src/components/Button.tsx:1')
+  })
+
+  it('reaches the call site through a polymorphic component (shadcn/Radix)', async () => {
+    // The pattern that made a `<Button>` unreachable: the host element is behind
+    // a variable tag, so nothing inside button.tsx is a lowercase JSX name.
+    const lib = [
+      'const Button = React.forwardRef((props, ref) => {',
+      '  const Comp = props.asChild ? Slot : "button"',
+      '  return <Comp ref={ref} {...props} />',
+      '})',
+    ].join('\n')
+    const libOut = await transformCode(lib, '/proj/src/components/ui/button.tsx', ROOT)
+    // <Comp> gets a tag, but it must sit BEFORE {...props} so the call site
+    // forwarded from the page overwrites it at runtime.
+    expect(libOut!.code).toMatch(/data-wp="[^"]*button\.tsx:3"[\s\S]*\{\.\.\.props\}/)
+
+    const page = [
+      'export function DashboardPage() {',
+      '  return (',
+      '    <div className="flex gap-2">',
+      '      <Button variant="destructive">Stop</Button>',
+      '    </div>',
+      '  )',
+      '}',
+    ].join('\n')
+    const pageOut = await transformCode(page, '/proj/src/pages/dashboard-page.tsx', ROOT)
+    expect(pageOut!.code).toContain('data-wp="DashboardPage@src/pages/dashboard-page.tsx:4"')
+  })
+
+  it('puts data-wp before a spread so a forwarded call site wins', async () => {
+    const code = 'export const Card = (props) => <div className="card" {...props} />'
+    const out = await transformCode(code, FILE, ROOT)
+    const attrs = out!.code.slice(out!.code.indexOf('<div'))
+    expect(attrs.indexOf('data-wp')).toBeLessThan(attrs.indexOf('{...props}'))
+  })
+
+  it('never tags a Fragment — React warns on unknown props', async () => {
+    const code = [
+      'export const A = () => (',
+      '  <Fragment>',
+      '    <React.Fragment><span /></React.Fragment>',
+      '  </Fragment>',
+      ')',
+    ].join('\n')
+    const out = await transformCode(code, FILE, ROOT)
+    expect(out!.code.match(/data-wp=/g)).toHaveLength(1) // only <span>
   })
 
   it('resolves arrow components assigned to variables', async () => {

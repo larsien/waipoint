@@ -31,6 +31,19 @@ function componentName(p: NodePath, fallback: string): string {
   return fallback
 }
 
+/**
+ * `<Fragment>` / `<React.Fragment>` accept only `key` and `children`; anything
+ * else makes React log "Invalid prop supplied to React.Fragment". `<>` is a
+ * JSXFragment node and never reaches the visitor at all.
+ */
+function isFragment(nameNode: any): boolean {
+  if (nameNode.type === 'JSXIdentifier') return nameNode.name === 'Fragment'
+  if (nameNode.type === 'JSXMemberExpression') {
+    return nameNode.property?.name === 'Fragment'
+  }
+  return false
+}
+
 function waipointBabelPlugin(api: any, opts: { relFile: string }): PluginObj {
   const t = api.types
   const fallback = path
@@ -41,8 +54,25 @@ function waipointBabelPlugin(api: any, opts: { relFile: string }): PluginObj {
     visitor: {
       JSXOpeningElement(p: NodePath<any>) {
         const nameNode = p.node.name
-        // host elements only: <div>, <button>, <svg> — skip <MyComponent>, <Foo.Bar>
-        if (nameNode.type !== 'JSXIdentifier' || !/^[a-z]/.test(nameNode.name)) return
+        // Host elements (<div>, <button>) AND components (<Button>, <Card.Body>).
+        //
+        // Tagging components is what makes design-system code reachable. A
+        // polymorphic component renders its host through a variable tag —
+        // shadcn/Radix `const Comp = asChild ? Slot : "button"` — so there is no
+        // lowercase JSX name anywhere in the file and the rendered <button>
+        // carries no reference. The overlay then walks up to the nearest tagged
+        // ancestor, which is whatever layout div happens to wrap it.
+        //
+        // As a prop on the call site, `data-wp` rides `{...props}` down to the
+        // real host element, and it lands last so it wins over any tag the
+        // component put on its own host — the call site is the line worth
+        // opening. A component that does not forward props drops it, which is
+        // exactly the behaviour we had before.
+        //
+        // <svg:use> (JSXNamespacedName) stays out: rare, and it is a host
+        // element whose parent chain already resolves.
+        if (nameNode.type !== 'JSXIdentifier' && nameNode.type !== 'JSXMemberExpression') return
+        if (isFragment(nameNode)) return
         if (
           p.node.attributes.some(
             (a: any) => a.type === 'JSXAttribute' && a.name.name === 'data-wp',
@@ -52,7 +82,13 @@ function waipointBabelPlugin(api: any, opts: { relFile: string }): PluginObj {
         const line = p.node.loc?.start.line
         if (!line) return
         const name = componentName(p, fallback)
-        p.node.attributes.push(
+        // unshift, never push: JSX resolves attributes left to right, so putting
+        // ours first lets a later `{...props}` overwrite it. That is what makes
+        // a forwarded call-site reference win over the tag the component put on
+        // its own host element — `<Button>` in a page resolves to the page, not
+        // to the design system's button.tsx. With no spread the position makes
+        // no difference.
+        p.node.attributes.unshift(
           t.jsxAttribute(
             t.jsxIdentifier('data-wp'),
             t.stringLiteral(payload(name, opts.relFile, line)),

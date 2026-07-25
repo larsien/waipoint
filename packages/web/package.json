@@ -1,6 +1,6 @@
 {
   "name": "waipoint",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Point at a UI element, copy `Name @ file:line`, paste to your AI agent. Your tokens are precious. Point, don't describe.",
   "license": "MIT",
   "homepage": "https://github.com/larsien/waipoint",
