@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.1.1
+
+`npx waipoint init` printed "Done. Start your dev server" after an install that
+failed, and exited 0. The next thing it told you to do was add `waipoint()` to
+your Vite config — importing a package that is not there, so the dev server
+fails to resolve it and the error points at your config rather than at the
+install that never happened.
+
+It now ends with what is actually left to do and exits non-zero, for both the
+npm-side and `flutter pub add` paths. The install command and the bun
+release-age hint are unchanged, and the config snippet and the Claude Code skill
+are still printed and written — they apply once the package is in.
+
+Most likely to hit this on bun, which blocks packages younger than 24 hours
+(`minimum-release-age`). That block is not an error in wAIpoint; the escape
+hatch is in `bunfig.toml`:
+
+```toml
+[install]
+minimumReleaseAgeExcludes = ["waipoint"]
+```
+
 ## 1.1.0
 
 **Design-system components are reachable now.** Pointing at a shadcn/Radix

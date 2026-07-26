@@ -113,11 +113,15 @@ function init() {
     process.exit(1)
   }
   log(`Waipoint init — detected: ${kind}\n`)
+  // A failed install must not read as success: the snippet below tells you to
+  // import a package that is not there, and the dev server fails to resolve it.
+  let installCmd = null
   if (kind === 'vite' || kind === 'next' || kind === 'web') {
     try {
       run(`${pm()} add -D waipoint`)
     } catch {
-      warn(`install failed — run \`${pm()} add -D waipoint\` manually`)
+      installCmd = `${pm()} add -D waipoint`
+      warn(`install failed — run \`${installCmd}\` manually`)
       if (pm() === 'bun') {
         log('  hint: bun blocks freshly published packages (minimum-release-age).')
         log('  To allow waipoint now, add to bunfig.toml:')
@@ -131,6 +135,7 @@ function init() {
     try {
       run('flutter pub add --dev waipoint')
     } catch {
+      installCmd = 'flutter pub add --dev waipoint'
       warn('`flutter pub add` failed — add waipoint to pubspec.yaml manually')
     }
     log(SNIPPETS.flutter)
@@ -138,6 +143,11 @@ function init() {
     log(SNIPPETS.android)
   }
   installSkill()
+  if (installCmd) {
+    log(`\nNot finished — waipoint is not installed yet.`)
+    log(`Run \`${installCmd}\`, then add the config above and restart your dev server.`)
+    process.exit(1)
+  }
   log('\nDone. Start your dev server / debug build, hover (or long-press) any element for 500ms.')
 }
 
