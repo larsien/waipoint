@@ -1,4 +1,4 @@
-# wAIpoint
+# wAIpoint - AI shouldn't guess your UI.
 
 > **Point, don't describe.**
 
