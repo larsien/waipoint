@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.1.2
+
+`waipoint/overlay` was declared in `exports` but only half-shipped.
+
+`exports["./overlay"].types` pointed at `dist/overlay.d.ts`, and that file was
+not in the 1.1.1 tarball. tsup runs the two build configs concurrently: the
+overlay config emitted `overlay.d.ts` at ~700ms, and the main config — which
+carried `clean: true` — finished at ~1900ms and wiped it on the way out. The
+build printed `DTS dist/overlay.d.ts` and then deleted it. `dist` is cleared
+once, up front, by the build script now, and no config cleans mid-flight.
+
+The subpath also had no `require` condition, only `import`. That is fine for
+the documented `import 'waipoint/overlay'` line, but a dev-only guard reaches
+for `require`:
+
+```js
+if (process.env.NODE_ENV === "development") require("waipoint/overlay");
+```
+
+which throws `Package path ./overlay is not exported`. Under Next that is not a
+local failure — the instrumentation client fails to compile, so every route in
+the dev server returns 500 and the stack trace names your file, not this
+package. `./overlay` ships CJS as well now, and `require` resolves.
+
+A test walks the whole `exports` map and asserts each declared path exists on
+disk, so a target that the build does not produce fails before publish.
+
 ## 1.1.1
 
 `npx waipoint init` printed "Done. Start your dev server" after an install that

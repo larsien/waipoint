@@ -1,6 +1,6 @@
 {
   "name": "waipoint",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Point at a UI element, copy `Name @ file:line`, paste to your AI agent. Your tokens are precious. Point, don't describe.",
   "license": "MIT",
   "homepage": "https://github.com/larsien/waipoint",
@@ -40,7 +40,8 @@
     },
     "./overlay": {
       "types": "./dist/overlay.d.ts",
-      "import": "./dist/overlay.js"
+      "import": "./dist/overlay.js",
+      "require": "./dist/overlay.cjs"
     },
     "./turbopack-loader": "./turbopack-loader.cjs"
   },
@@ -52,7 +53,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
     "test": "vitest run",
     "prepublishOnly": "pnpm build"
   },
